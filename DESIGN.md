@@ -43,9 +43,11 @@ para WCAG 2.1 AA (texto normal ≥ 4,5:1).
 
 ### 3.1 Conceito
 
-**Fundo pastel, acento rosa.** O rosa `#db2777` é a única cor saturada da
-interface; todos os outros tons são pastéis suaves ou neutros com leve
-undertone rosado.
+**Fundo pastel, acento rosa.** O rosa `#db2777` é a cor-assinatura e a
+única cor saturada em ação, link e navegação. O teal de conquista
+(`#0f766e`) é a única outra cor saturada e fica restrito à conclusão.
+Todos os outros tons são pastéis suaves ou neutros com leve undertone
+rosado.
 
 - **70%** neutros (branco, off-white rosado, textos).
 - **20%** pastéis (fundos de cartões, seções, badges).
@@ -70,6 +72,12 @@ semânticas.
   --cor-primaria:        var(--cor-destaque);
   --cor-primaria-escura: var(--cor-destaque-escura);
   --cor-primaria-clara:  var(--cor-destaque-clara);
+
+  /* Conquista — usada SOMENTE em conclusão e progresso 100% */
+  --cor-conquista:        #0f766e;  /* teal 700 */
+  --cor-conquista-escura: #115e59;  /* hover */
+  --cor-conquista-clara:  #ccfbf1;  /* fundo de celebração */
+  --cor-conquista-suave:  #f0fdfa;
 
   /* Pastéis de apoio (100 — fundos) */
   --cor-pessego-claro:   #ffedd5;
@@ -96,6 +104,11 @@ semânticas.
   --cor-info:            #5b21b6;
   --cor-info-clara:      #ede9fe;
 
+  /* IA — lavanda/roxo EXCLUSIVO de sugestões geradas por IA */
+  --cor-ia:              var(--cor-info);        /* #5b21b6 — texto */
+  --cor-ia-clara:        var(--cor-info-clara);  /* #ede9fe — fundo */
+  --cor-ia-borda:        #c4b5fd;                /* borda e marcadores */
+
   /* Neutros com leve undertone rosado */
   --cor-texto:           #2e1a24;
   --cor-texto-suave:     #6b5563;
@@ -108,6 +121,32 @@ semânticas.
 }
 ```
 
+```css
+/* Nota de uso: --cor-ia-clara (#ede9fe) é a MESMA cor de
+   --cor-lavanda-clara. Isso é intencional: lavanda é sinal
+   funcional de IA (ver 3.3). Fora dos contextos de IA
+   (T13/T14 e badge .origem-ia em T7), use --cor-pessego-claro
+   (#ffedd5) como pastel de assinatura. */
+```
+
+**Regra de conquista:** `--cor-conquista` aparece **somente** em: badge
+"Concluída", barra de progresso em 100% e no componente `.momento`. Nunca
+em botão de ação, nunca em link, nunca em navegação — essas funções são do
+rosa.
+
+#### 3.2.1 Tokens de IA
+
+`--cor-ia` e `--cor-ia-clara` reaproveitam `--cor-info` (`#5b21b6`) e
+`--cor-info-clara` (`#ede9fe`) para não introduzir um roxo novo.
+`--cor-ia-borda` (`#c4b5fd`) é o único tom extra e serve para bordas e
+marcadores.
+
+**Regra de IA:** lavanda/roxo é **exclusivo de IA**. Não usar em botão de
+ação, navegação ou status. Em uma mesma tela, no máximo **2 blocos lavanda
+visíveis** — na T14, o conjunto de sugestões conta como **um** bloco (o
+lavanda é a identidade do conjunto), e o badge/alerta pode ser o segundo.
+Nunca usar lavanda em atividade manual.
+
 ### 3.3 Combinações recomendadas
 
 O rosa pastel (`#fce7f3`) é a base de quase todo bloco pastel. Os demais
@@ -115,27 +154,38 @@ tons entram como apoio, **um por vez**:
 
 | Combinação | Onde usar |
 |------------|-----------|
-| Rosa + lavanda | padrão da interface (assinatura) |
-| Rosa + pêssego | cartões de destaque, boas-vindas |
-| Rosa + menta | confirmações, progresso concluído |
+| Rosa + pêssego | **padrão da interface (assinatura)** |
+| Rosa + menta | confirmações (mensagens de sucesso) |
 | Rosa + céu | dicas e textos informativos |
 | Rosa + manteiga | avisos suaves |
+| **Rosa + lavanda** | **blocos de IA (T13/T14)** — lavanda é sinal funcional de IA, não decoração |
+| **Rosa + conquista (teal)** | **progresso concluído, trilha 100%, badge "Concluída"** |
 
 **Regra:** no máximo **dois** pastéis diferentes no mesmo bloco. Nunca
 rosa, lavanda e menta juntos na mesma tela.
+
+Menta não é mais usada para progresso concluído — esse papel é da cor de
+conquista (teal). Menta fica só em confirmações (flash de sucesso).
+Lavanda é exclusiva de IA. Pêssego é a assinatura geral.
 
 ### 3.4 Uso
 
 | Cor | Onde usar | Onde **não** usar |
 |-----|-----------|-------------------|
-| Destaque `#db2777` | botão principal, links, foco, barra de progresso, item ativo | fundos grandes, textos longos |
+| Destaque `#db2777` | botão principal, links, foco, barra de progresso (até 99%), item ativo | fundos grandes, textos longos |
 | Destaque claro `#fce7f3` | badge de área, fundo de destaque, cabeçalho de seção | texto |
-| Pastéis 100 | fundos de cartões, seções, estados vazios, ícones de apoio | texto, botões |
-| Pastéis 200 | bordas de destaque, marcadores, detalhes gráficos | texto |
-| Sucesso | status "concluída", confirmações | decoração geral |
+| Pastéis 100 | fundos de cartões, seções, estados vazios, ícones de apoio — **exceto lavanda, que é exclusiva de IA** | texto, botões |
+| Pastéis 200 | bordas de destaque, marcadores, detalhes gráficos — **exceto lavanda, que é exclusiva de IA** | texto |
+| Conquista `#0f766e` | badge "Concluída", progresso 100%, celebração | botões, links, navegação |
+| Sucesso | confirmações, mensagens de sucesso | status "concluída" (usa conquista) |
 | Aviso | sessão expirada, seleção vazia na IA | erros de validação |
 | Erro | mensagens de erro, ação "Excluir" | textos explicativos |
 | Neutros | 70% da interface | — |
+
+**Exceção da lavanda:** `--cor-lavanda-clara` / `--cor-ia-clara`
+(`#ede9fe`) só pode ser usada como fundo em contexto de IA (T7
+`.origem-ia`, T13, T14). Fora disso, use `--cor-pessego-claro` como pastel
+100 de assinatura.
 
 **Contraste (medido):**
 
@@ -152,6 +202,7 @@ rosa, lavanda e menta juntos na mesma tela.
 | Erro `#9f1239` sobre `#ffe4e6` | 6,7:1 |
 | Aviso `#92400e` sobre `#fef3c7` | 6,4:1 |
 | Info `#5b21b6` sobre `#ede9fe` | 7,6:1 |
+| Conquista `#0f766e` sobre `#ccfbf1` | 4,9:1 |
 | Borda de campo `#a97e93` sobre branco | 3,45:1 |
 
 **Regras de cor:**
@@ -172,22 +223,28 @@ rosa, lavanda e menta juntos na mesma tela.
 ```css
 --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto,
               "Helvetica Neue", Arial, sans-serif;
+--fonte-titulo: system-ui, -apple-system, "Segoe UI", Roboto,
+                "Helvetica Neue", Arial, sans-serif;
 ```
 
 Sem Google Fonts (privacidade, desempenho e regra de não usar CDN).
+`--fonte-titulo` usa a mesma família, mas peso **800**, reservado para
+momentos de destaque (herói, título de trilha, estado vazio grande).
 
-| Papel | Tamanho (celular → desktop) | Peso | Altura de linha |
-|-------|------------------------------|------|-----------------|
-| Título de página (h1) | 1,75rem → 2,25rem | 700 | 1,2 |
-| Título de seção (h2) | 1,375rem → 1,5rem | 600 | 1,3 |
-| Título de cartão (h3) | 1,125rem | 600 | 1,4 |
-| Corpo | 1rem | 400 | 1,6 |
-| Apoio / legenda | 0,875rem | 400 | 1,5 |
-| Rótulo de campo | 0,9375rem | 600 | 1,4 |
+| Papel | Tamanho (celular → desktop) | Peso | Altura de linha | Uso |
+|-------|------------------------------|------|-----------------|-----|
+| **Herói (h1 de destaque)** | 2rem → 2,5rem | 800 | 1,15 | Painel, título de trilha, estado vazio grande |
+| Título de página (h1) | 1,75rem → 2rem | 700 | 1,2 | demais telas |
+| Título de seção (h2) | 1,375rem → 1,5rem | 600 | 1,3 | — |
+| Título de cartão (h3) | 1,125rem | 600 | 1,4 | — |
+| Corpo | 1rem | 400 | 1,6 | — |
+| Apoio / legenda | 0,875rem | 400 | 1,5 | — |
+| Rótulo de campo | 0,9375rem | 600 | 1,4 | — |
 
 - Largura máxima de leitura: **68ch** (textos de área e descrições).
 - Nunca texto em caixa alta para frases inteiras; apenas em badges curtos.
-- Números de progresso em `font-variant-numeric: tabular-nums`.
+- Números de progresso em **peso 700** e `font-variant-numeric: tabular-nums`.
+  O número "3 de 8" é informação de destaque, não legenda.
 
 ---
 
@@ -217,13 +274,16 @@ Sem Google Fonts (privacidade, desempenho e regra de não usar CDN).
 --raio-sm: 6px;    /* badges, inputs pequenos */
 --raio-md: 10px;   /* inputs, botões */
 --raio-lg: 16px;   /* cartões, painéis */
+--raio-xl: 24px;   /* cartão-destaque */
 --raio-pill: 999px;
 
 --sombra-1: 0 1px 2px rgba(17, 24, 39, 0.06);
 --sombra-2: 0 4px 12px rgba(17, 24, 39, 0.08);
+--sombra-3: 0 12px 32px -8px rgba(219, 39, 119, 0.18); /* destaque */
 ```
 
 Usar sombra só em cartões elevados e no menu aberto. Bordas fazem o resto.
+`--sombra-3` é exclusiva do `.cartao--destaque` — no máximo um por tela.
 
 ---
 
@@ -345,7 +405,7 @@ Mensagem de erro              ← 0,875rem, vermelho, com ícone
 ```
 
 - Altura 8px, fundo `--cor-primaria-clara`, preenchimento primário.
-- 100%: preenchimento em `--cor-sucesso`.
+- 100%: preenchimento em `--cor-conquista` (variação `.progresso--concluido`).
 - Sempre acompanhada de texto com números (não depender da barra).
 - Acessível: `role="progressbar"`, `aria-valuemin="0"`,
   `aria-valuemax="100"`, `aria-valuenow`, `aria-label="Progresso da trilha"`.
@@ -356,7 +416,7 @@ Mensagem de erro              ← 0,875rem, vermelho, com ícone
 | Status | Texto | Estilo |
 |--------|-------|--------|
 | Pendente | "Pendente" | fundo `--cor-aviso-clara`, texto `--cor-aviso` |
-| Concluída | "Concluída" | fundo `--cor-sucesso-clara`, texto `--cor-sucesso` |
+| Concluída | "Concluída" | fundo `--cor-conquista-clara`, texto `--cor-conquista` |
 | Área | nome da área | fundo `--cor-primaria-clara`, texto primário |
 
 Badge: `--raio-pill`, padding 4px 10px, 0,8125rem, peso 600. Sempre com
@@ -376,6 +436,21 @@ texto; nunca só um ponto colorido.
 - Fechável apenas quando não for erro de formulário.
 - Erros de formulário também aparecem em resumo no topo, com links para os
   campos.
+
+Mensagens específicas de IA (chaves de flash):
+
+| Chave | Texto | Tipo |
+|-------|-------|------|
+| `ia_gerando` | "Desenhando sugestões para você…" | status |
+| `ia_timeout` | "A IA demorou mais que o normal. Tente de novo ou continue sem ela." | aviso |
+| `ia_vazia` | "Não encontramos sugestões para esse objetivo. Ajuste e tente de novo." | aviso |
+| `ia_expirada` | "Estas sugestões ficaram para trás. Gere outras." | aviso |
+| `ia_aprovar_ok` | "Sugestões adicionadas à trilha." | sucesso |
+| `ia_aprovar_vazio` | "Marque ao menos uma sugestão para adicionar." | aviso |
+| `ia_erro` | "Não foi possível gerar sugestões agora. Tente de novo em instantes." | erro |
+
+`status` e `sucesso` usam `role="status"`; `aviso` também usa
+`role="status"` (não interrompe); `erro` usa `role="alert"`.
 
 ### 7.7 Estados vazios
 
@@ -422,6 +497,171 @@ confirmação. O POST só acontece após confirmar.
 - "Sair" em estilo discreto, sempre por último.
 - Skip link "Pular para o conteúdo" como primeiro elemento focável.
 
+### 7.11 `.cartao--destaque` (trilha ativa)
+
+- Fundo `--cor-destaque-suave`, borda de 2px `--cor-rosa`, raio `--raio-xl`,
+  `--sombra-3`.
+- Padding `--esp-5`; título em 1,5rem, peso 700.
+- **Um por página, no máximo.** No Painel, é o cartão "Continue de onde
+  parou" da trilha mais avançada. Em Trilhas, é a última trilha acessada.
+- Destaque é sobre **progresso**, não sobre área: Áreas e Login nunca o usam.
+
+```text
+┌─────────────────────────────────────────┐  ← borda rosa 2px
+│ Frontend              última há 2 dias  │
+│ Fundamentos de Web                      │  ← 1,5rem / 700
+│ HTML, CSS e o primeiro JavaScript.      │
+│ ▓▓▓▓▓▓░░░░░░░░░░░░                      │
+│ 3 de 8 concluídas — 38%                 │
+│ [ Continuar ]  [ Ver trilha ]           │
+└─────────────────────────────────────────┘
+```
+
+### 7.12 `.caminho` (a metáfora materializada)
+
+Usado em **T7 (atividades)** e **T14 (sugestões)**. É o componente que dá
+identidade ao TechPath: lista vertical com marcadores conectados.
+
+```text
+●━━━ HTML básico                    ← concluída: marcador teal
+┃    Concluída · material ↗
+┃
+○━━━ CSS: layout                    ← pendente: marcador vazio
+┃    Pendente · material ↗
+┃
+◐━━━ JavaScript: DOM                ← próxima a fazer: meio preenchido
+┃    Próxima · adicionar material
+┃
+○━━━ Projeto final
+```
+
+Regras:
+
+- Coluna esquerda: marcadores de 20px conectados por linha de 2px
+  (`--cor-borda-forte`; use `--cor-conquista` nos trechos concluídos).
+- Container com `role="list"`; cada item com `role="listitem"`.
+- Marcador concluído: preenchido `--cor-conquista` + texto "Concluída"
+  (nunca depende só da cor).
+- Marcador "atual": meio preenchido + texto "Próxima".
+- O conteúdo à direita é o mesmo `.item-lista` (título, meta, ações).
+- Sem ícones coloridos extras: os marcadores já contam a história.
+
+### 7.13 `.item-lista` (linha de atividade/sugestão)
+
+Diferente de um cartão: **sem fundo branco isolado, sem sombra**. Vive
+dentro de `.caminho` ou de listas.
+
+- Estrutura: `[controle 44px] [conteúdo] [ações]`.
+- Separador de 1px `--cor-borda` entre itens.
+- Hover: fundo `--cor-destaque-suave`.
+- Título em 1rem/600; meta e descrição em 0,875rem.
+
+### 7.14 `.momento` (celebração)
+
+Banner horizontal que aparece em **apenas 3 contextos**:
+
+| Contexto | Texto | Cor |
+|----------|-------|-----|
+| Trilha em 100% | "Trilha concluída. Você terminou **{título}**." | fundo `--cor-conquista-clara`, texto `--cor-conquista`, ícone ✓ |
+| Primeira trilha criada | "Sua primeira trilha está no ar. Comece por uma atividade." | fundo `--cor-destaque-clara`, texto `--cor-destaque-escura` |
+| Todas as atividades do dia | "Tudo concluído por aqui. Bom descanso." | fundo `--cor-menta-clara`, texto `--cor-sucesso` |
+
+Sem confete e sem animação além de `opacity` em 200ms. A celebração é
+**texto claro + mudança de cor**, não espetáculo.
+
+### 7.15 `.sugestao` (card de IA — T14)
+
+Estrutura: `[checkbox 44px] [conteúdo] [badge "Sugestão IA"]`.
+
+- Fundo `--cor-ia-clara`, borda esquerda de 3px `--cor-ia`, raio
+  `--raio-md`, texto escuro (`--cor-texto`).
+- Checkbox à esquerda com alvo de 44px; título em 1rem/600; descrição em
+  0,875rem.
+- Badge "Sugestão IA" no canto (`--cor-ia` sobre `--cor-ia-clara`).
+- **Não selecionada:** borda esquerda `--cor-ia`; sem ✓.
+- **Selecionada:** borda esquerda vira `--cor-conquista`; adiciona ícone ✓
+  visível e o texto "Selecionada" ao lado do título. A cor nunca é o único
+  sinal.
+- **Desabilitada (após envio):** opacidade 55%, cursor `not-allowed`.
+- **Foco:** anel de 3px `--cor-foco` (mesmo padrão dos campos).
+- **Limite de tela:** no máximo **8 sugestões** por vez. Se vierem mais,
+  mostrar as 8 primeiras + link "Ver mais" (implementação na Fase 6.4 do
+  `PLANO.md`).
+
+```text
+┌──────────────────────────────────────────────┐
+│ ☐  [Sugestão IA]                             │
+│    Introdução ao HTML semântico              │
+│    Aprenda a estruturar uma página com …     │
+└──────────────────────────────────────────────┘
+```
+
+### 7.16 `.sugestoes__barra` (topo da revisão — T14)
+
+```text
+0 de 4 selecionadas                  [ Selecionar todas ]
+[ Adicionar selecionadas ]  ← disabled quando 0
+```
+
+- Contador "N de M selecionadas" em peso 700, `font-variant-numeric:
+  tabular-nums`, com `role="status"` e `aria-live="polite"` para anunciar
+  cada mudança.
+- Botão "Selecionar todas" discreto.
+- Com **0** selecionadas, o botão primário "Adicionar selecionadas" fica
+  `disabled` com `aria-disabled="true"` — não some da tela.
+- No celular, o contador fica acima e os botões empilham; nunca lado a lado
+  espremidos.
+
+### 7.17 `.ia-form` (formulário de IA — T13)
+
+Mesmo formulário comum (7.2), com três acréscimos:
+
+- Cabeçalho com ícone simples de "faísca" em SVG inline, `aria-hidden`,
+  apenas decorativo. Sem biblioteca de ícones.
+- Aviso de privacidade em `.alerta--info`: "Enviaremos apenas a área, o
+  nível e o objetivo. Não enviamos seu nome nem seu e-mail."
+- Textarea de objetivo com contador visível de **10–300** caracteres,
+  atualizado por JS leve e anunciado com `aria-live="polite"`.
+
+Campos: área (select), nível (radio: Iniciante / Intermediário / Avançado)
+e objetivo (textarea). O botão primário diz "Gerar sugestões"; ao enviar,
+vira "Gerando sugestões…", recebe `disabled` e `aria-busy="true"`.
+
+```text
+✦ Gerar sugestões com IA
+Enviaremos apenas a área, o nível e o objetivo.
+Não enviamos seu nome nem seu e-mail.
+
+Área de interesse   [ Frontend ▾ ]
+Nível               ( ) Iniciante  (•) Intermediário  ( ) Avançado
+Objetivo            [ ...                        ]
+                    0/300 caracteres
+
+[ Gerar sugestões ]
+```
+
+### 7.18 `.esqueleto-ia` (carregamento — T13)
+
+Três cartões com a **silhueta do resultado real**: checkbox + linha de
+título + duas linhas de descrição, em lavanda clara.
+
+- Texto acima: "Desenhando sugestões para você… Isso pode levar alguns
+  segundos." com `role="status"`.
+- Animação: `opacity` de 0,5 → 1 em 1,2s, em loop.
+- Em `prefers-reduced-motion: reduce`, mostrar estático (sem loop).
+- Nunca usar overlay de página inteira nem atraso artificial.
+- O esqueleto ocupa o mesmo espaço da lista final para evitar salto de
+  layout.
+
+### 7.19 `.origem-ia` (badge em T7)
+
+- Pill, fundo `--cor-ia-clara`, texto `--cor-ia`, 0,75rem, peso 600.
+- Texto visível: "IA" (nunca só um ícone).
+- Aparece ao lado do título da atividade criada via IA.
+- `aria-label="Sugerida por IA"` para leitor de tela.
+- **Regra:** não usar em atividades manuais e não usar em nenhum outro
+  contexto. É o marcador de transparência da origem.
+
 ---
 
 ## 8. Movimento
@@ -429,6 +669,10 @@ confirmação. O POST só acontece após confirmar.
 - Duração: 150ms para hover/foco; 200ms para barras e abertura de menu.
 - Curva: `ease-out`.
 - Animar apenas `opacity`, `transform` e `width` (progresso).
+- Esqueleto-IA: `opacity` 0,5 → 1 em 1,2s, em loop; estático em
+  `prefers-reduced-motion: reduce`.
+- Seleção de sugestão: 150ms `ease-out` (borda e ✓).
+- Nenhuma outra animação nova.
 - Respeitar `prefers-reduced-motion: reduce` desativando transições.
 
 ---
@@ -445,6 +689,20 @@ confirmação. O POST só acontece após confirmar.
 8. Zoom de 200% sem perda de conteúdo.
 9. Nada de texto dentro de imagem.
 10. Tabelas (se surgirem) com `<th scope>`; no MVP preferir cartões.
+11. Lavanda/roxo nunca é o único sinal de "conteúdo gerado por IA":
+    sempre acompanhado do badge textual "Sugestão IA" ou "IA".
+
+### 9.1 Acessibilidade da IA
+
+- Checkbox de sugestão com `<label>` associado e alvo ≥ 44px.
+- Contador de selecionadas com `role="status"` e `aria-live="polite"`.
+- Esqueleto com `role="status"` e texto oculto "Carregando sugestões".
+- Botão de gerar com `aria-busy` durante a chamada.
+- Foco movido para o primeiro checkbox ao chegar em T14.
+- Mensagem de erro sempre com saída clara ("Tente de novo" ou "Continuar
+  sem IA").
+- Nunca usar apenas cor para indicar seleção (usar ✓ + texto
+  "Selecionada").
 
 ---
 
@@ -488,6 +746,11 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 .badge  .badge--pendente  .badge--concluida
 .progresso  .progresso__barra  .progresso__texto
 .estado-vazio
+.ia-form  .ia-form__cabecalho  .ia-form__icone
+.sugestoes  .sugestoes__barra  .sugestoes__contagem
+.sugestao  .sugestao--selecionada  .sugestao--enviando
+.esqueleto-ia  .esqueleto
+.origem-ia
 ```
 
 - Sem `!important`, sem estilo inline, sem ID para estilo.
@@ -510,6 +773,18 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 - Modais para navegação ou para formulários longos.
 - Placeholder como único rótulo.
 - Mensagens técnicas de erro na interface.
+- Usar `.cartao--destaque` em mais de um item por tela.
+- Usar `--cor-conquista` em botão, link ou navegação.
+- Colocar `.momento` em tela que não seja de conclusão.
+- "Decorar" o `.caminho` com ícones coloridos — os marcadores bastam.
+- Esconder que uma atividade foi sugerida por IA (transparência é regra).
+- Fazer chamada de IA sem botão de saída ("continuar sem IA").
+- Usar lavanda/roxo como decoração fora de contexto de IA (a cor perdeu
+  esse papel quando a IA entrou no produto — ver 3.3).
+- Criar um segundo tom de roxo "para decoração" tentando manter a
+  assinatura antiga (gera ambiguidade visual; não fazer).
+- Usar lavanda em botão de ação, navegação ou status — esses usam rosa
+  (ação), teal (conquista) ou neutros.
 
 ---
 
@@ -517,16 +792,17 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 
 Cada tela de `NAVEGACAO.md` usa apenas estes blocos:
 
-| Tela | Blocos principais |
-|------|-------------------|
-| Login / Cadastro | cartão, campos, botão primário, alerta |
-| Áreas | grade de cartões, badge, botão secundário |
+| Tela | Blocos principais (novos marcados com ✦) |
+|------|-------------------------------------------|
+| Login / Cadastro | cartão, campos, botão primário, alerta (sem destaque) |
+| Áreas | grade de cartões comuns (sem destaque — áreas não são "progresso") |
 | Detalhe da área | seções de texto, badge, CTA |
-| Painel | cartões de resumo, lista com progresso, estado vazio |
-| Trilhas | abas, grade de cartões, badge, progresso, confirmação |
-| Detalhe da trilha | cabeçalho com progresso, lista de atividades, badge |
+| Painel | cartão resumo, ✦ cartão--destaque, caminho resumido, atalhos |
+| Trilhas | abas, grade com ✦ 1 cartão--destaque + demais comuns, progresso |
+| Detalhe da trilha | cabeçalho + progresso, ✦ caminho, ✦ momento (se 100%), ✦ badge .origem-ia (lavanda = IA no badge, ao lado de atividades sugeridas por IA) |
 | Formulários | campos, resumo de erros, botões primário/discreto |
-| IA | campos, esqueleto, lista com checkbox, alerta |
+| IA — pedir (T13) | ✦ formulário .ia-form, alerta de privacidade (.alerta--info), ✦ esqueleto-ia (lavanda = IA) |
+| IA — revisar (T14) | ✦ lista .sugestao, ✦ .sugestoes__barra, alerta de expiração (lavanda = IA) |
 | Erro | estado vazio grande, botão de saída |
 
 Qualquer componente novo deve ser adicionado a este documento antes de ir
