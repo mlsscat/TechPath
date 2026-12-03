@@ -19,16 +19,19 @@ Leia junto com `PRODUCT.md` (escopo) e `PLANO.md` (ordem das tarefas).
 |-----------|--------------------------------------------------------|
 | Servidor  | PHP **7.3** (versão do ambiente atual)                 |
 | Banco     | **MariaDB 10.3** via **PDO** com prepared statements   |
-| Frontend  | HTML5, CSS3, JavaScript puro (sem framework)           |
-| Estilo    | CSS com variáveis, mobile-first, um único `style.css`  |
+| Frontend  | HTML5, CSS3, JavaScript (sem framework JS)             |
+| Estilo    | Tailwind CSS + FlyonUI via npm; CSS próprio complementar, mobile-first |
 | JS        | `fetch`, DOM API; ES5/ES6 compatível com navegadores atuais |
 | IA        | Somente o provedor aprovado na Fase 6, via PHP         |
+
+`npm install` e o build do Tailwind fazem parte do fluxo de trabalho.
+`node_modules/` é gerado localmente e **não** é versionado.
 
 **Não permitido sem aprovação explícita:**
 
 - Frameworks PHP (Laravel, Symfony, CodeIgniter etc.) ou micro-frameworks.
-- Composer, npm, bundlers, SASS, Tailwind ou qualquer build step.
-- ORMs e bibliotecas de terceiros (jQuery, Bootstrap, CDNs externos).
+- Composer, bundlers, SASS ou bibliotecas CSS fora de Tailwind/FlyonUI.
+- ORMs e bibliotecas JS de terceiros (jQuery, Bootstrap, CDNs externos).
 - MySQL “cru” fora do MariaDB instalado, ou outro banco.
 - Serviços de IA não definidos na Fase 6.
 
@@ -36,6 +39,14 @@ Leia junto com `PRODUCT.md` (escopo) e `PLANO.md` (ordem das tarefas).
 > PHP 8: `match`, `str_contains()`, `str_starts_with()`, propriedades
 > tipadas, `?->`, argumentos nomeados, `??=`. Use `password_hash()`,
 > `password_verify()`, `random_bytes()` e `filter_var()`, que existem na 7.3.
+
+### Editor e versionamento
+
+- Editor: **Geany no Linux**. Configurações locais (`.geany/`, `.geany_prj`,
+  `*.geany`) são ignoradas pelo Git.
+- Ignorados: `.env`, `*.log`, `*.sql.gz`, `dumps/`, `*.docx` e `node_modules/`.
+- Versionados: `package.json` e `package-lock.json` (reconstroem as
+  dependências com `npm install`).
 
 ## 3. Estrutura e organização
 
@@ -84,9 +95,12 @@ Siga a estrutura do `PLANO.md`. Regras práticas:
 - Chaves estrangeiras explícitas; `ON DELETE CASCADE` para atividades de uma
   trilha e para trilhas de uma usuária.
 - Senhas nunca em texto puro: apenas hash do `password_hash()`.
-- Alterações de estrutura entram em `database/schema.sql` **e** em um arquivo
-  numerado em `database/migrations/` (ex.: `002_add_status.sql`), para que
-  outra pessoa consiga reproduzir o banco.
+- Alterações de estrutura entram **somente** em `database/migrations/` como
+  arquivos SQL numerados (ex.: `001_criar_users.sql`). Não usar
+  `schema.sql`/`seed.sql`; `database/migrate.php` aplica as migrations
+  pendentes e registra na tabela `migrations`.
+- Não criar tabela de histórico de IA (ver `PLANO.md` 6.7): as sugestões
+  vivem apenas na sessão PHP até a aprovação.
 
 ### HTML / CSS / JS
 
@@ -104,13 +118,15 @@ Siga a estrutura do `PLANO.md`. Regras práticas:
 
 - Credenciais ficam em `.env`, que **nunca** é versionado.
 - `.env.example` é versionado e contém apenas nomes e valores fictícios.
-- `.gitignore` deve cobrir: `.env`, `*.log`, dumps (`*.sql.gz`, `dump*`),
-  `.DS_Store`, `.idea/`, `.vscode/`.
+- `.gitignore` deve cobrir: `.env`, `*.log`, `*.sql.gz`, `dumps/`, `*.docx`,
+  `node_modules/`, `.geany/`, `.geany_prj`, `*.geany`, `.DS_Store`,
+  `Thumbs.db`.
 - Nunca colocar senha, chave de API, token ou string de conexão em: código
   PHP, HTML, JS, CSS, commits, issues, prints ou mensagens de chat.
 - A chave de IA é lida do `.env` **somente no servidor**. O frontend nunca
   recebe a chave; ele chama um endpoint PHP.
-- Não versionar banco com dados reais. `seed.sql` só com dados fictícios.
+- Não versionar banco com dados reais. Migrations de seed (ex.:
+  `005_seed_areas_e_modelo.sql`) só com dados fictícios.
 - Se um segredo vazar: revogar/rotacionar imediatamente, remover do arquivo,
   e avaliar limpeza do histórico do Git (não basta apagar no commit seguinte).
 - Logs não devem conter e-mail, nome, senha, token nem conteúdo de prompts
@@ -168,10 +184,13 @@ Criar duas contas de teste, A e B, e confirmar:
 # Conferir estrutura
 mariadb -u USUARIO -p techpath -e "SHOW TABLES;"
 
+# Aplicar migrations pendentes (não reaplica as já registradas)
+php database/migrate.php
+
 # Reproduzir o banco do zero em um banco de teste
 mariadb -u USUARIO -p -e "CREATE DATABASE techpath_teste;"
-mariadb -u USUARIO -p techpath_teste < database/schema.sql
-mariadb -u USUARIO -p techpath_teste < database/seed.sql
+# ajustar DB_NAME no .env e rodar:
+php database/migrate.php
 ```
 
 ### 6.6 Registro do teste
@@ -186,7 +205,9 @@ teste: cadastro valido, e-mail repetido e acesso ao painel deslogada
 
 - Commits pequenos, um por tarefa concluída, em português no imperativo
   (`adiciona cadastro de usuaria`, `corrige validacao de e-mail`).
-- Não commitar `.env`, dumps, `vendor/`, `node_modules/` ou arquivos de IDE.
+- Não commitar `.env`, dumps, `node_modules/`, `*.docx` nem configurações do
+  Geany (`.geany/`, `.geany_prj`, `*.geany`). `package.json` e
+  `package-lock.json` são versionados.
 - Não reescrever histórico já publicado sem combinar com o time.
 - Antes de começar uma tarefa: `git status` limpo. Ao terminar: commit e
   verificação registrada.
