@@ -1,0 +1,11 @@
+# Bloqueia acesso a arquivos sensíveis por extensão
+<FilesMatch "\.(env|md|sql|log)$">
+    Require all denied
+</FilesMatch>
+
+# Bloqueia acesso direto às pastas internas
+RedirectMatch 403 ^/includes/.*$
+RedirectMatch 403 ^/database/.*$
+
+# Desliga a listagem de diretórios
+Options -Indexes
