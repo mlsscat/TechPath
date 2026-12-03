@@ -11,8 +11,11 @@ clara de verificar se funcionou.
 
 ## 1. Estrutura de arquivos proposta
 
-Estrutura simples, sem framework e sem Composer. As pastas são criadas aos
-poucos, conforme as tarefas avançam (não é preciso criar tudo de uma vez).
+Estrutura simples, sem framework PHP e sem Composer. No frontend, o estilo usa
+Tailwind + FlyonUI instalados via npm (dependências versionadas em
+`package.json`/`package-lock.json`; `node_modules/` é gerado e não versionado).
+As pastas são criadas aos poucos, conforme as tarefas avançam (não é preciso
+criar tudo de uma vez).
 
 ```text
 meu_projeto_LabD/
@@ -21,6 +24,7 @@ meu_projeto_LabD/
 ├── logout.php              # encerra a sessão
 ├── cadastro.php            # criação de conta
 ├── painel.php              # resumo de trilhas e progresso
+├── erro.php                # página de erro (T15: 403/404/500)
 │
 ├── areas/                  # F2 — catálogo de áreas
 │   ├── index.php           # lista de áreas
@@ -57,16 +61,26 @@ meu_projeto_LabD/
 │   └── js/app.js           # JS só onde realmente precisar
 │
 ├── database/
-│   ├── schema.sql          # estrutura atual do banco
-│   └── seed.sql            # áreas e trilhas iniciais
+│   ├── migrations/         # alterações versionadas do banco
+│   │   ├── 001_criar_users.sql
+│   │   ├── 002_criar_areas.sql
+│   │   ├── 003_criar_trails.sql
+│   │   ├── 004_criar_activities.sql
+│   │   └── 005_seed_areas_e_modelo.sql
+│   └── migrate.php         # aplica migrations pendentes
 │
 ├── .env                    # NÃO versionado (segredos)
 ├── .env.example            # modelo sem valores reais
 ├── .gitignore
+├── .htaccess               # bloqueia includes/, database/ e arquivos sensíveis
+├── package.json            # dependências do framework (versionado)
+├── package-lock.json       # lockfile do npm (versionado)
 ├── README.md
 ├── PRODUCT.md
 ├── PLANO.md
-└── AGENTS.md
+├── AGENTS.md
+├── DESIGN.md
+└── NAVEGACAO.md
 ```
 
 **Por que assim?** Cada funcionalidade fica numa pasta com o nome que a
@@ -86,8 +100,11 @@ futura.
 
 ### Fase 0 — Base do projeto
 
-- [ ] **0.1** Criar `.gitignore` com `.env`, `*.log`, dumps e arquivos de IDE.
-  - Verificar: `git status` não mostra `.env` mesmo depois de criá-lo.
+- [ ] **0.1** Criar `.gitignore` cobrindo `node_modules/`, `.env`, `*.log`,
+      `*.sql.gz`, `dumps/`, `.geany/`, `.geany_prj`, `*.geany`, `*.docx`,
+      `.DS_Store` e `Thumbs.db`.
+  - Verificar: `git status` não mostra `.env` nem `node_modules/` mesmo depois
+      de criá-los.
 - [ ] **0.2** Criar `.env.example` com `APP_ENV`, `DB_HOST`, `DB_PORT`,
       `DB_NAME`, `DB_USER`, `DB_PASS` (sem valores reais).
   - Verificar: o arquivo tem apenas nomes de variáveis e valores de exemplo.
@@ -101,26 +118,43 @@ futura.
 - [ ] **0.5** Criar `includes/db.php` com conexão PDO (`utf8mb4`, erros em
       exceção).
   - Verificar: script curto via `php -r` retorna a versão do MariaDB.
-- [ ] **0.6** Criar `database/schema.sql` com a tabela `users`.
-  - Verificar: `mariadb ... techpath < database/schema.sql` roda sem erro e
-      `DESCRIBE users;` mostra as colunas esperadas.
-- [ ] **0.7** Adicionar `areas` ao schema (nome, slug, descrição, conteúdo).
-  - Verificar: `SHOW TABLES;` lista `areas`.
-- [ ] **0.8** Adicionar `trails` (dona, área opcional, título, descrição,
-      `is_template`, timestamps) com chaves estrangeiras.
+- [ ] **0.6** Criar `database/migrations/001_criar_users.sql` com a tabela
+      `users`.
+  - Verificar: `mariadb ... techpath < database/migrations/001_criar_users.sql`
+      roda sem erro e `DESCRIBE users;` mostra as colunas esperadas.
+- [ ] **0.7** Criar `database/migrations/002_criar_areas.sql` com `areas`
+      (nome, slug, descrição, conteúdo).
+  - Verificar: aplicar a migration e confirmar que `SHOW TABLES;` lista
+      `areas`.
+- [ ] **0.8** Criar `database/migrations/003_criar_trails.sql` com `trails`
+      (dona, área opcional, título, descrição, `is_template`, timestamps) e
+      chaves estrangeiras.
   - Verificar: `SHOW CREATE TABLE trails;` mostra as FKs.
-- [ ] **0.9** Adicionar `activities` (trilha, título, status, link, ordem)
-      com `ON DELETE CASCADE` em relação a `trails`.
+- [ ] **0.9** Criar `database/migrations/004_criar_activities.sql` com
+      `activities` (trilha, título, status, link, ordem) e
+      `ON DELETE CASCADE` em relação a `trails`.
   - Verificar: apagar uma trilha de teste remove suas atividades.
-- [ ] **0.10** Criar `database/seed.sql` com 3 áreas e 1 trilha modelo.
-  - Verificar: `SELECT COUNT(*) FROM areas;` retorna 3.
+- [ ] **0.10** Criar `database/migrations/005_seed_areas_e_modelo.sql` com 3
+      áreas e 1 trilha modelo **vinculada** a uma das áreas (`area_id`
+      preenchido).
+  - Verificar: `SELECT id, area_id FROM trails WHERE is_template = 1;`
+      retorna 1 linha com `area_id` não nulo.
+- [ ] **0.10b** Criar `database/migrate.php` que aplica as migrations pendentes
+      e registra cada uma na tabela `migrations`.
+  - Verificar: rodar o script duas vezes seguidas não reaplica nenhuma
+      migration.
 - [ ] **0.11** Criar `includes/header.php`, `includes/footer.php` e
       `assets/css/style.css` com layout base (menu, container, responsivo).
   - Verificar: página de teste temporária abre no navegador em desktop e
       celular sem erros no console.
-- [ ] **0.12** Criar `.htaccess` bloqueando `includes/`, `database/`, `.env`
-      e arquivos `.md`.
+- [ ] **0.12** Criar `.htaccess` bloqueando por extensão (`env`, `md`, `sql`,
+      `log`), bloqueando acesso direto a `includes/` e `database/` e
+      desligando a listagem de diretórios (`Options -Indexes`).
   - Verificar: acessar `/includes/config.php` no navegador retorna 403.
+- [ ] **0.13** Criar `erro.php` (T15) e configurar
+      `ErrorDocument 404 /erro.php` no `.htaccess`.
+  - Verificar: acessar uma URL inexistente exibe a página de erro com status
+      404.
 
 ### Fase 1 — F1: cadastro e autenticação
 
@@ -233,6 +267,11 @@ futura.
 - [ ] **6.6** Revisar privacidade: enviar o mínimo de dados e não registrar
       prompts/respostas com dados pessoais nos logs.
   - Verificar: logs não contêm e-mail, nome ou objetivo da usuária.
+- [ ] **6.7** Manter as sugestões de IA apenas na sessão PHP entre a tela de
+      revisão (T14) e a aprovação: **não** persistir em tabela de histórico.
+      Após aprovação, viram atividades normais; após descarte, são
+      descartadas.
+  - Verificar: `SHOW TABLES;` não lista tabela de histórico de IA.
 
 ### Fase 7 — Qualidade e entrega
 
