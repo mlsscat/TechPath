@@ -1,0 +1,479 @@
+/*
+ * TechPath — base visual
+ * Organização conforme DESIGN.md §11.
+ * Mobile-first; breakpoints em 640px, 768px e 1024px no fim do arquivo.
+ */
+
+/* ==========================================================================
+   1. Tokens
+   ========================================================================== */
+
+:root {
+    /* Acento — cor-assinatura */
+    --cor-destaque:        #db2777;
+    --cor-destaque-escura: #be185d;
+    --cor-destaque-clara:  #fce7f3;
+    --cor-destaque-suave:  #fdf2f8;
+    --cor-foco:            rgba(219, 39, 119, 0.35);
+
+    /* Primária = acento */
+    --cor-primaria:        var(--cor-destaque);
+    --cor-primaria-escura: var(--cor-destaque-escura);
+    --cor-primaria-clara:  var(--cor-destaque-clara);
+
+    /* Conquista — somente conclusão e progresso 100% */
+    --cor-conquista:        #0f766e;
+    --cor-conquista-escura: #115e59;
+    --cor-conquista-clara:  #ccfbf1;
+    --cor-conquista-suave:  #f0fdfa;
+
+    /* Pastéis de apoio (100 — fundos) */
+    --cor-pessego-claro:  #ffedd5;
+    --cor-lavanda-clara:  #ede9fe;
+    --cor-menta-clara:    #d1fae5;
+    --cor-ceu-clara:      #e0f2fe;
+    --cor-manteiga-clara: #fef3c7;
+
+    /* Pastéis de apoio (200 — detalhes, bordas, marcadores) */
+    --cor-rosa:     #fbcfe8;
+    --cor-pessego:  #fed7aa;
+    --cor-lavanda:  #ddd6fe;
+    --cor-menta:    #a7f3d0;
+    --cor-ceu:      #bae6fd;
+    --cor-manteiga: #fde68a;
+
+    /* Semânticas — fundo pastel + texto escuro */
+    --cor-sucesso:       #065f46;
+    --cor-sucesso-clara: #d1fae5;
+    --cor-aviso:         #92400e;
+    --cor-aviso-clara:   #fef3c7;
+    --cor-erro:          #9f1239;
+    --cor-erro-clara:    #ffe4e6;
+    --cor-info:          #5b21b6;
+    --cor-info-clara:    #ede9fe;
+
+    /* IA — lavanda/roxo exclusivo de sugestões geradas por IA */
+    --cor-ia:       var(--cor-info);
+    --cor-ia-clara: var(--cor-info-clara);
+    --cor-ia-borda: #c4b5fd;
+
+    /* Neutros com leve undertone rosado */
+    --cor-texto:        #2e1a24;
+    --cor-texto-suave:  #6b5563;
+    --cor-borda:        #f2e3eb;
+    --cor-borda-forte:  #e3c9d6;
+    --cor-borda-campo:  #a97e93;
+    --cor-fundo:        #fdf8fb;
+    --cor-superficie:   #ffffff;
+    --cor-desabilitado: #b9a3ae;
+
+    /* Tipografia */
+    --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto,
+                  "Helvetica Neue", Arial, sans-serif;
+    --fonte-titulo: system-ui, -apple-system, "Segoe UI", Roboto,
+                    "Helvetica Neue", Arial, sans-serif;
+
+    /* Espaçamento (base 4px) */
+    --esp-1: 0.25rem;
+    --esp-2: 0.5rem;
+    --esp-3: 0.75rem;
+    --esp-4: 1rem;
+    --esp-5: 1.5rem;
+    --esp-6: 2rem;
+    --esp-7: 3rem;
+    --esp-8: 4rem;
+
+    /* Raios e sombras */
+    --raio-sm: 6px;
+    --raio-md: 10px;
+    --raio-lg: 16px;
+    --raio-xl: 24px;
+    --raio-pill: 999px;
+
+    --sombra-1: 0 1px 2px rgba(17, 24, 39, 0.06);
+    --sombra-2: 0 4px 12px rgba(17, 24, 39, 0.08);
+    --sombra-3: 0 12px 32px -8px rgba(219, 39, 119, 0.18);
+
+    /* Layout */
+    --largura-container: 1080px;
+    --altura-header: 56px;
+    --transicao: 150ms ease-out;
+}
+
+/* ==========================================================================
+   2. Reset leve e base
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    margin: 0;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: var(--fonte-base);
+    font-size: 1rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    color: var(--cor-texto);
+    font-family: var(--fonte-titulo);
+    line-height: 1.2;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+}
+
+h2 {
+    font-size: 1.375rem;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+h3 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+p {
+    margin: 0;
+}
+
+ul,
+ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+img,
+svg {
+    display: block;
+    max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+    color: inherit;
+    font: inherit;
+}
+
+a {
+    color: var(--cor-primaria);
+    text-decoration: none;
+}
+
+a:hover {
+    color: var(--cor-primaria-escura);
+}
+
+:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   3. Layout
+   ========================================================================== */
+
+.container {
+    width: 100%;
+    max-width: var(--largura-container);
+    margin-inline: auto;
+    padding-inline: var(--esp-4);
+}
+
+.cabecalho {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    min-height: var(--altura-header);
+    background: var(--cor-superficie);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.cabecalho__interno {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-4);
+    min-height: calc(var(--altura-header) - 1px);
+}
+
+.cabecalho__logo {
+    flex-shrink: 0;
+    color: var(--cor-texto);
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1;
+}
+
+.cabecalho__logo:hover {
+    color: var(--cor-primaria);
+}
+
+.cabecalho__nav {
+    display: none;
+}
+
+.conteudo {
+    flex: 1;
+    padding-block: var(--esp-6);
+}
+
+.rodape {
+    background: var(--cor-superficie);
+    border-top: 1px solid var(--cor-borda);
+}
+
+.rodape__interno {
+    padding-block: var(--esp-4);
+}
+
+.rodape__texto {
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    text-align: center;
+}
+
+.grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: var(--esp-4);
+}
+
+/* ==========================================================================
+   4. Componentes
+   ========================================================================== */
+
+/* Link de salto — primeiro elemento focável da página */
+.pular-link {
+    position: fixed;
+    top: var(--esp-2);
+    left: var(--esp-2);
+    z-index: 100;
+    padding: var(--esp-3) var(--esp-4);
+    border-radius: var(--raio-md);
+    background: var(--cor-primaria);
+    color: #ffffff;
+    font-weight: 600;
+    transform: translateY(-200%);
+    transition: transform var(--transicao);
+}
+
+.pular-link:focus {
+    color: #ffffff;
+    transform: translateY(0);
+}
+
+/* Navegação principal — desktop */
+.menu {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-1);
+}
+
+.menu__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--esp-3);
+    border-bottom: 2px solid transparent;
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    transition: color var(--transicao), border-color var(--transicao);
+}
+
+.menu__link:hover {
+    color: var(--cor-primaria);
+}
+
+.menu__link--ativo,
+.menu__link[aria-current="page"] {
+    border-bottom-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.menu__link--sair {
+    color: var(--cor-texto-suave);
+    font-weight: 400;
+}
+
+/* Navegação principal — celular (<details> nativo) */
+.menu-mobile {
+    position: relative;
+    flex-shrink: 0;
+}
+
+.menu-mobile__botao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-1);
+    min-height: 44px;
+    padding-inline: var(--esp-3);
+    border: 1px solid var(--cor-borda-forte);
+    border-radius: var(--raio-md);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    cursor: pointer;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    list-style: none;
+    transition: color var(--transicao), border-color var(--transicao);
+}
+
+.menu-mobile__botao::-webkit-details-marker {
+    display: none;
+}
+
+.menu-mobile__botao:hover,
+.menu-mobile[open] .menu-mobile__botao {
+    border-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.menu-mobile__seta {
+    font-size: 0.75rem;
+    line-height: 1;
+    transition: transform var(--transicao);
+}
+
+.menu-mobile[open] .menu-mobile__seta {
+    transform: rotate(180deg);
+}
+
+.menu-mobile__painel {
+    position: absolute;
+    top: calc(100% + var(--esp-2));
+    right: 0;
+    z-index: 60;
+    width: min(280px, calc(100vw - 2rem));
+    padding: var(--esp-2);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-2);
+}
+
+.menu-mobile__lista {
+    display: flex;
+    flex-direction: column;
+}
+
+.menu-mobile__link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: var(--esp-2) var(--esp-3);
+    border-bottom: 2px solid transparent;
+    border-radius: var(--raio-sm);
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.menu-mobile__link:hover {
+    background: var(--cor-destaque-suave);
+    color: var(--cor-primaria);
+}
+
+.menu-mobile__link--ativo,
+.menu-mobile__link[aria-current="page"] {
+    border-bottom-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+.menu-mobile__link--sair {
+    color: var(--cor-texto-suave);
+    font-weight: 400;
+}
+
+/* ==========================================================================
+   5. Estados vazios e utilitários
+   ========================================================================== */
+
+.oculto {
+    display: none;
+}
+
+.mt-4 {
+    margin-top: var(--esp-4);
+}
+
+/* ==========================================================================
+   6. Responsivo (mobile-first)
+   ========================================================================== */
+
+@media (min-width: 640px) {
+    .container {
+        padding-inline: var(--esp-5);
+    }
+}
+
+@media (min-width: 768px) {
+    .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1024px) {
+    :root {
+        --altura-header: 64px;
+    }
+
+    .cabecalho__nav {
+        display: block;
+    }
+
+    .menu__link {
+        height: calc(var(--altura-header) - 1px);
+    }
+
+    .menu-mobile {
+        display: none;
+    }
+
+    .conteudo {
+        padding-block: var(--esp-7);
+    }
+
+    .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    h1 {
+        font-size: 2rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .pular-link,
+    .menu__link,
+    .menu-mobile__botao,
+    .menu-mobile__seta {
+        transition: none;
+    }
+}
