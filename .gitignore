@@ -1,0 +1,20 @@
+# Dependências (reconstruídas com npm install)
+node_modules/
+
+# Ambiente / segredos
+.env
+*.log
+*.sql.gz
+dumps/
+
+# Editor (Geany)
+.geany/
+.geany_prj
+*.geany
+
+# Documentos binários
+*.docx
+
+# SO
+.DS_Store
+Thumbs.db
