@@ -649,10 +649,11 @@ a:hover {
     color: var(--cor-erro);
 }
 
+/* Informação usa céu; lavanda é exclusiva de IA (DESIGN.md §3.3). */
 .alerta--info {
-    background: var(--cor-info-clara);
-    border-left-color: var(--cor-info);
-    color: var(--cor-info);
+    background: var(--cor-ceu-clara);
+    border-left-color: var(--cor-ceu);
+    color: var(--cor-texto);
 }
 
 .alerta--aviso {
@@ -661,12 +662,776 @@ a:hover {
     color: var(--cor-aviso);
 }
 
+/* Link de retorno — DESIGN.md §7.1/§6 */
+.voltar {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    margin-bottom: var(--esp-3);
+    color: var(--cor-texto-suave);
+    font-weight: 600;
+}
+
+.voltar:hover {
+    color: var(--cor-primaria);
+}
+
+/* Formulários de trilha — DESIGN.md §7.1/§7.2 */
+.formulario-trilha {
+    width: 100%;
+    max-width: 640px;
+}
+
+.formulario-trilha__cabecalho {
+    margin-bottom: var(--esp-5);
+}
+
+.formulario-trilha__obrigatorio {
+    margin-top: var(--esp-2);
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.formulario-trilha .formulario {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+.formulario-trilha .formulario__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    margin-top: var(--esp-2);
+}
+
+.formulario-trilha .formulario__acoes .btn--primario {
+    width: 100%;
+}
+
+.formulario-trilha .formulario__acoes .btn--discreto {
+    align-self: center;
+}
+
+.campo__controle--textarea {
+    min-height: 8rem;
+    resize: vertical;
+}
+
+/* Resumo de erros de formulário — DESIGN.md §7.6 */
+.resumo-erros {
+    margin-bottom: var(--esp-5);
+}
+
+.resumo-erros__conteudo {
+    min-width: 0;
+}
+
+.resumo-erros__titulo {
+    color: var(--cor-erro);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.resumo-erros__lista {
+    margin-top: var(--esp-2);
+    padding-left: var(--esp-4);
+    list-style: disc;
+}
+
+.resumo-erros__lista a {
+    color: var(--cor-erro);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.resumo-erros__lista a:hover {
+    color: var(--cor-erro);
+    filter: brightness(0.9);
+}
+
+/* Badges — DESIGN.md §7.5 */
+.badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: var(--raio-pill);
+    color: var(--cor-texto);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.badge--rosa {
+    background: var(--cor-destaque-clara);
+}
+
+.badge--ceu {
+    background: var(--cor-ceu-clara);
+}
+
+.badge--manteiga {
+    background: var(--cor-manteiga-clara);
+}
+
+.badge--menta {
+    background: var(--cor-menta-clara);
+}
+
+.badge--pessego {
+    background: var(--cor-pessego-claro);
+}
+
+.badge--concluida {
+    background: var(--cor-conquista-clara);
+    color: var(--cor-conquista);
+}
+
+.badge--pendente {
+    background: var(--cor-aviso-clara);
+    color: var(--cor-aviso);
+}
+
+/* Barra de progresso — DESIGN.md §7.4 */
+.progresso {
+    display: block;
+    width: 100%;
+    height: 8px;
+    border: 0;
+    border-radius: var(--raio-pill);
+    background: var(--cor-primaria-clara);
+    appearance: none;
+    -webkit-appearance: none;
+    overflow: hidden;
+}
+
+.progresso::-webkit-progress-bar {
+    background: var(--cor-primaria-clara);
+    border-radius: var(--raio-pill);
+}
+
+.progresso::-webkit-progress-value {
+    background: var(--cor-primaria);
+    border-radius: var(--raio-pill);
+}
+
+.progresso::-moz-progress-bar {
+    background: var(--cor-primaria);
+    border-radius: var(--raio-pill);
+}
+
+.progresso--concluido::-webkit-progress-value {
+    background: var(--cor-conquista);
+}
+
+.progresso--concluido::-moz-progress-bar {
+    background: var(--cor-conquista);
+}
+
+/* Cartões de trilha — DESIGN.md §7.3/§7.11 */
+.cartao {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    height: 100%;
+    padding: var(--esp-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+}
+
+.cartao--destaque {
+    border: 2px solid var(--cor-rosa);
+    border-radius: var(--raio-xl);
+    background: var(--cor-destaque-suave);
+    box-shadow: var(--sombra-3);
+}
+
+.cartao--destaque .cartao__titulo {
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.cartao__topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--esp-2);
+}
+
+.cartao__badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-1);
+}
+
+.cartao__meta {
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+}
+
+.cartao__titulo {
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.cartao__descricao {
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+}
+
+.cartao__progresso {
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.cartao__acoes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+    margin-top: auto;
+    padding-top: var(--esp-2);
+}
+
+.cartao__acoes-principais {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+.cartao__excluir {
+    margin-left: auto;
+    padding-left: var(--esp-3);
+    border-left: 1px solid var(--cor-borda-forte);
+}
+
+.cartao .btn--compacto {
+    min-height: 44px;
+    padding-inline: var(--esp-3);
+    font-size: 0.875rem;
+}
+
+/* Cabeçalho e abas da lista de trilhas — T6 */
+.trilhas__cabecalho {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+    margin-bottom: var(--esp-5);
+}
+
+.trilhas__criar {
+    width: 100%;
+}
+
+.abas {
+    display: flex;
+    gap: var(--esp-1);
+    margin-bottom: var(--esp-5);
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.abas__item {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    padding-inline: var(--esp-3);
+    border-bottom: 2px solid transparent;
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.abas__item:hover {
+    color: var(--cor-primaria);
+}
+
+.abas__item--ativo,
+.abas__item[aria-current="page"] {
+    border-bottom-color: var(--cor-primaria);
+    color: var(--cor-primaria);
+}
+
+/* Prévia de modelo — T10 */
+.modelo-previa {
+    margin-bottom: var(--esp-4);
+    padding: var(--esp-5);
+    border: 1px solid var(--cor-pessego);
+    border-radius: var(--raio-lg);
+    background: var(--cor-pessego-claro);
+}
+
+.modelo-previa .badge {
+    border: 1px solid var(--cor-pessego);
+    background: var(--cor-superficie);
+}
+
+.modelo-previa__titulo {
+    margin-top: var(--esp-3);
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.modelo-previa__descricao {
+    margin-top: var(--esp-2);
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.modelo-previa__contagem {
+    margin-top: var(--esp-3);
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+.alerta--modelo {
+    margin-bottom: var(--esp-5);
+}
+
+/* Confirmação de exclusão — DESIGN.md §7.9 */
+.dialogo-excluir {
+    width: min(440px, calc(100vw - 2 * var(--esp-4)));
+    max-width: 100%;
+    max-height: calc(100vh - 2 * var(--esp-4));
+    padding: 0;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    color: var(--cor-texto);
+    box-shadow: var(--sombra-3);
+    overflow: auto;
+}
+
+.dialogo-excluir::backdrop {
+    background: rgba(46, 26, 36, 0.45);
+}
+
+.dialogo-excluir__form {
+    padding: var(--esp-5);
+}
+
+.dialogo-excluir__titulo {
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+.dialogo-excluir__texto {
+    margin-top: var(--esp-2);
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+}
+
+.dialogo-excluir__acoes {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-2);
+    margin-top: var(--esp-5);
+}
+
+.dialogo-excluir__perigo {
+    margin-left: auto;
+    padding-left: var(--esp-4);
+    border-left: 1px solid var(--cor-borda-forte);
+}
+
+/* Formulário de IA — DESIGN.md §7.17 */
+.ia-form {
+    width: 100%;
+    max-width: 720px;
+    padding: var(--esp-5);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-1);
+}
+
+.ia-form__cabecalho {
+    display: flex;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-5);
+}
+
+.ia-form__icone {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--cor-destaque-clara);
+    color: var(--cor-destaque);
+}
+
+.ia-form__icone svg {
+    width: 24px;
+    height: 24px;
+}
+
+.ia-form__subtitulo {
+    margin-top: var(--esp-1);
+    color: var(--cor-texto-suave);
+    font-size: 0.9375rem;
+}
+
+.ia-form__privacidade {
+    margin-bottom: var(--esp-5);
+}
+
+.ia-form__form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-4);
+}
+
+.ia-form__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    margin-top: var(--esp-2);
+}
+
+.ia-form__acoes .btn--primario {
+    width: 100%;
+}
+
+.ia-form__acoes .btn--discreto {
+    align-self: center;
+}
+
+/* Nível em radios com alvo de 44px — DESIGN.md §7.2 */
+.campo-radio {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.campo-radio__grupo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--esp-2);
+}
+
+.campo-radio__opcao {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-2);
+    min-height: 44px;
+    padding: var(--esp-2) var(--esp-3);
+    border: 1px solid var(--cor-borda-campo);
+    border-radius: var(--raio-md);
+    cursor: pointer;
+}
+
+.campo-radio__opcao input {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--cor-primaria);
+}
+
+.campo-radio__opcao:focus-within {
+    border-color: var(--cor-primaria);
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+.campo__contador {
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.5;
+}
+
+/* Carregamento da IA — DESIGN.md §7.18 */
+.ia-carregando {
+    margin-top: var(--esp-5);
+}
+
+.ia-carregando__aviso {
+    margin-bottom: var(--esp-3);
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+.ia-carregando__lista {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+/* Lavanda é sinal funcional de IA (DESIGN.md §3.3/§7.18). */
+.esqueleto-ia {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    padding: var(--esp-4);
+    border: 1px solid var(--cor-ia-borda);
+    border-radius: var(--raio-md);
+    background: var(--cor-ia-clara);
+    animation: esqueleto-ia-pulsar 1.2s ease-in-out infinite alternate;
+}
+
+.esqueleto-ia__caixa {
+    flex: 0 0 20px;
+    width: 20px;
+    height: 20px;
+    border-radius: var(--raio-sm);
+    background: var(--cor-ia-borda);
+}
+
+.esqueleto-ia__linhas {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--esp-2);
+}
+
+.esqueleto-ia__linha {
+    width: 100%;
+    height: 12px;
+    border-radius: var(--raio-pill);
+    background: var(--cor-ia-borda);
+    opacity: 0.75;
+}
+
+.esqueleto-ia__linha--titulo {
+    width: 70%;
+    height: 16px;
+}
+
+.esqueleto-ia__linha--curta {
+    width: 55%;
+}
+
+@keyframes esqueleto-ia-pulsar {
+    from {
+        opacity: 0.5;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Revisão de sugestões — DESIGN.md §7.15/§7.16 */
+.sugestoes__barra {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-4);
+    padding: var(--esp-3) 0;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.sugestoes__contagem {
+    color: var(--cor-texto);
+    font-size: 0.9375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+}
+
+.sugestoes__lista {
+    display: grid;
+    gap: var(--esp-3);
+}
+
+.revisao-ia {
+    width: 100%;
+    max-width: 720px;
+}
+
+.revisao-ia__cabecalho {
+    margin-bottom: var(--esp-5);
+}
+
+.revisao-ia__subtitulo {
+    margin-top: var(--esp-2);
+    color: var(--cor-texto-suave);
+}
+
+.revisao-ia__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    margin-top: var(--esp-5);
+}
+
+.revisao-ia__acoes .btn--primario {
+    width: 100%;
+}
+
+.revisao-ia__acoes .btn--discreto {
+    align-self: center;
+}
+
+/* Lavanda identifica o conjunto de sugestões de IA (DESIGN.md §3.3/§7.15). */
+.sugestao {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--esp-3);
+    padding: var(--esp-4);
+    border-left: 3px solid var(--cor-ia);
+    border-radius: var(--raio-md);
+    background: var(--cor-ia-clara);
+    color: var(--cor-texto);
+    transition: border-color 150ms ease-out;
+}
+
+/* Alvo de toque de 44px; a caixa visual do checkbox continua com 20px. */
+.sugestao__marcador {
+    display: grid;
+    flex: 0 0 44px;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    cursor: pointer;
+}
+
+.sugestao__checkbox {
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    accent-color: var(--cor-ia);
+    cursor: pointer;
+}
+
+.sugestao__checkbox:focus-visible {
+    outline: 3px solid var(--cor-foco);
+    outline-offset: 2px;
+}
+
+.sugestao__conteudo {
+    display: block;
+    flex: 1;
+    min-width: 0;
+    cursor: pointer;
+}
+
+.sugestao__badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border: 1px solid var(--cor-ia-borda);
+    border-radius: var(--raio-pill);
+    background: var(--cor-ia-clara);
+    color: var(--cor-ia);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.sugestao__titulo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--esp-2);
+    margin-top: var(--esp-1);
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.sugestao__check-icone {
+    display: none;
+    color: var(--cor-conquista);
+    font-size: 0.8125rem;
+    font-weight: 700;
+}
+
+.sugestao__descricao {
+    display: block;
+    margin-top: var(--esp-1);
+    color: var(--cor-texto-suave);
+    font-size: 0.875rem;
+    line-height: 1.5;
+}
+
+.sugestao--selecionada {
+    border-left-color: var(--cor-conquista);
+}
+
+.sugestao--selecionada .sugestao__check-icone {
+    display: inline;
+}
+
+.sugestao--enviando {
+    cursor: not-allowed;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+/* Página de erro — T15 */
+.erro-pagina {
+    max-width: 520px;
+    margin-inline: auto;
+    padding-block: var(--esp-6);
+    text-align: center;
+}
+
+.erro-pagina__codigo {
+    color: var(--cor-destaque);
+    font-size: 5rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+}
+
+.erro-pagina__texto {
+    max-width: 42ch;
+    margin: var(--esp-3) auto 0;
+    color: var(--cor-texto-suave);
+    font-size: 1.0625rem;
+}
+
+.erro-pagina__acoes {
+    display: flex;
+    flex-direction: column;
+    gap: var(--esp-2);
+    margin-top: var(--esp-6);
+}
+
+.erro-pagina__acoes .btn {
+    width: 100%;
+}
+
 /* ==========================================================================
    5. Estados vazios e utilitários
    ========================================================================== */
 
 .oculto {
     display: none;
+}
+
+.visualmente-oculto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
 .mt-4 {
@@ -680,6 +1445,62 @@ a:hover {
 @media (min-width: 640px) {
     .container {
         padding-inline: var(--esp-5);
+    }
+
+    .trilhas__cabecalho {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .trilhas__criar {
+        width: auto;
+    }
+
+    .ia-form {
+        padding: var(--esp-6);
+    }
+
+    .ia-form__acoes {
+        flex-direction: row;
+        align-items: center;
+    }
+
+    .ia-form__acoes .btn--primario {
+        width: auto;
+    }
+
+    .sugestoes__barra {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .erro-pagina__codigo {
+        font-size: 6rem;
+    }
+
+    .erro-pagina__acoes {
+        flex-direction: row;
+        justify-content: center;
+    }
+
+    .erro-pagina__acoes .btn {
+        width: auto;
+    }
+
+    .revisao-ia__acoes {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+
+    .revisao-ia__acoes .btn--primario {
+        width: auto;
+    }
+
+    .revisao-ia__acoes .btn--discreto {
+        align-self: auto;
     }
 }
 
@@ -728,7 +1549,13 @@ a:hover {
     .menu__link,
     .menu-mobile__botao,
     .menu-mobile__seta,
-    .btn {
+    .btn,
+    .sugestao {
         transition: none;
+    }
+
+    .esqueleto-ia {
+        animation: none;
+        opacity: 1;
     }
 }

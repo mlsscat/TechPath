@@ -36,63 +36,6 @@ $titulo_pagina = 'Editar trilha';
 $pagina_ativa = 'trilhas';
 require __DIR__ . '/../includes/header.php';
 ?>
-<style>
-    /* Estilos locais desta tela (dados de exemplo), conforme DESIGN.md §7.1/§7.2. */
-    .voltar {
-        display: inline-flex;
-        align-items: center;
-        min-height: 44px;
-        margin-bottom: var(--esp-3);
-        color: var(--cor-texto-suave);
-        font-weight: 600;
-    }
-
-    .voltar:hover {
-        color: var(--cor-primaria);
-    }
-
-    .formulario-trilha {
-        width: 100%;
-        max-width: 640px;
-    }
-
-    .formulario-trilha__cabecalho {
-        margin-bottom: var(--esp-5);
-    }
-
-    .formulario-trilha__obrigatorio {
-        margin-top: var(--esp-2);
-        color: var(--cor-texto-suave);
-        font-size: 0.875rem;
-        line-height: 1.5;
-    }
-
-    .formulario {
-        display: flex;
-        flex-direction: column;
-        gap: var(--esp-4);
-    }
-
-    .campo__controle--textarea {
-        min-height: 8rem;
-        resize: vertical;
-    }
-
-    .formulario__acoes {
-        display: flex;
-        flex-direction: column;
-        gap: var(--esp-2);
-        margin-top: var(--esp-2);
-    }
-
-    .formulario__acoes .btn--primario {
-        width: 100%;
-    }
-
-    .formulario__acoes .btn--discreto {
-        align-self: center;
-    }
-</style>
 
 <div class="container">
     <a class="voltar" href="<?php echo e($url('trilhas/ver.php?id=' . (int) $trilha['id'])); ?>">← Voltar para a trilha</a>

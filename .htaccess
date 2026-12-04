@@ -9,3 +9,7 @@ RedirectMatch 403 ^/database/.*$
 
 # Desliga a listagem de diretórios
 Options -Indexes
+
+# Página de erro amigável (T15)
+# Se o projeto for servido em subpasta, ajuste o caminho abaixo.
+ErrorDocument 404 /erro.php
