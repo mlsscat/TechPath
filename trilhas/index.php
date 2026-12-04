@@ -245,6 +245,53 @@ require __DIR__ . '/../includes/header.php';
         border-left: 1px solid var(--cor-borda-forte);
     }
 
+    .dialogo-excluir {
+        width: min(440px, calc(100vw - 2 * var(--esp-4)));
+        max-width: 100%;
+        max-height: calc(100vh - 2 * var(--esp-4));
+        padding: 0;
+        border: 1px solid var(--cor-borda);
+        border-radius: var(--raio-lg);
+        background: var(--cor-superficie);
+        color: var(--cor-texto);
+        box-shadow: var(--sombra-3);
+        overflow: auto;
+    }
+
+    .dialogo-excluir::backdrop {
+        background: rgba(46, 26, 36, 0.45);
+    }
+
+    .dialogo-excluir__form {
+        padding: var(--esp-5);
+    }
+
+    .dialogo-excluir__titulo {
+        font-size: 1.25rem;
+        font-weight: 700;
+        line-height: 1.3;
+    }
+
+    .dialogo-excluir__texto {
+        margin-top: var(--esp-2);
+        color: var(--cor-texto-suave);
+        font-size: 0.9375rem;
+        line-height: 1.6;
+    }
+
+    .dialogo-excluir__acoes {
+        display: flex;
+        align-items: center;
+        gap: var(--esp-2);
+        margin-top: var(--esp-5);
+    }
+
+    .dialogo-excluir__perigo {
+        margin-left: auto;
+        padding-left: var(--esp-4);
+        border-left: 1px solid var(--cor-borda-forte);
+    }
+
     .cartao .btn--compacto {
         min-height: 44px;
         padding-inline: var(--esp-3);
@@ -420,14 +467,137 @@ require __DIR__ . '/../includes/header.php';
                             <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('trilhas/editar.php?id=' . (int) $trilha['id'])); ?>">Editar</a>
                         </div>
 
-                        <form class="cartao__excluir" action="<?php echo e($url('trilhas/excluir.php')); ?>" method="post">
-                            <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
-                            <button class="btn btn--perigo btn--compacto" type="submit">Excluir</button>
-                        </form>
+                        <div class="cartao__excluir">
+                            <button
+                                class="btn btn--perigo btn--compacto"
+                                type="button"
+                                data-excluir-trilha
+                                data-id="<?php echo (int) $trilha['id']; ?>"
+                                data-titulo="<?php echo e($trilha['titulo']); ?>"
+                            >Excluir</button>
+                        </div>
                     </div>
                 </article>
             <?php endforeach; ?>
         </div>
     <?php endif; ?>
 </div>
+
+<dialog
+    class="dialogo-excluir"
+    id="dialogo-excluir"
+    aria-labelledby="dialogo-excluir-titulo"
+    aria-describedby="dialogo-excluir-texto"
+>
+    <form
+        class="dialogo-excluir__form"
+        action="<?php echo e($url('trilhas/excluir.php')); ?>"
+        method="post"
+        data-form-excluir
+    >
+        <input type="hidden" name="id" value="" data-excluir-id>
+
+        <h2 class="dialogo-excluir__titulo" id="dialogo-excluir-titulo">Excluir a trilha?</h2>
+        <p class="dialogo-excluir__texto" id="dialogo-excluir-texto">
+            As atividades dela também serão excluídas. Esta ação não pode ser desfeita.
+        </p>
+
+        <div class="dialogo-excluir__acoes">
+            <button class="btn btn--discreto" type="button" data-fechar-dialogo>Cancelar</button>
+            <div class="dialogo-excluir__perigo">
+                <button class="btn btn--perigo" type="submit">Excluir</button>
+            </div>
+        </div>
+    </form>
+</dialog>
+
+<script>
+    /* O <dialog> nativo já prende o foco e fecha com Esc. O JS só preenche o
+       título e o id da trilha antes de abrir a confirmação. */
+    (function () {
+        var dialogo = document.getElementById('dialogo-excluir');
+        if (!dialogo || typeof dialogo.showModal !== 'function') {
+            return;
+        }
+
+        var titulo = document.getElementById('dialogo-excluir-titulo');
+        var campoId = dialogo.querySelector('[data-excluir-id]');
+        var formulario = dialogo.querySelector('[data-form-excluir]');
+        var botaoFechar = dialogo.querySelector('[data-fechar-dialogo]');
+        var gatilhos = document.querySelectorAll('[data-excluir-trilha]');
+        var botaoOrigem = null;
+
+        function abrirDialogo(evento) {
+            var botao = evento.currentTarget;
+            var nome = botao.getAttribute('data-titulo') || '';
+            var id = botao.getAttribute('data-id') || '';
+
+            botaoOrigem = botao;
+            campoId.value = id;
+            titulo.textContent = 'Excluir a trilha "' + nome + '"?';
+
+            if (dialogo.open) {
+                dialogo.close();
+            }
+
+            dialogo.showModal();
+            botaoFechar.focus();
+        }
+
+        function fecharDialogo() {
+            dialogo.close();
+        }
+
+        for (var i = 0; i < gatilhos.length; i++) {
+            gatilhos[i].addEventListener('click', abrirDialogo);
+        }
+
+        botaoFechar.addEventListener('click', fecharDialogo);
+
+        dialogo.addEventListener('keydown', function (evento) {
+            if (evento.key !== 'Tab') {
+                return;
+            }
+
+            var focaveis = dialogo.querySelectorAll('button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
+            var primeiro = focaveis[0];
+            var ultimo = focaveis[focaveis.length - 1];
+
+            if (!primeiro || !ultimo) {
+                return;
+            }
+
+            if (evento.shiftKey && document.activeElement === primeiro) {
+                evento.preventDefault();
+                ultimo.focus();
+            } else if (!evento.shiftKey && document.activeElement === ultimo) {
+                evento.preventDefault();
+                primeiro.focus();
+            }
+        });
+
+        dialogo.addEventListener('click', function (evento) {
+            if (evento.target === dialogo) {
+                dialogo.close();
+            }
+        });
+
+        dialogo.addEventListener('close', function () {
+            if (botaoOrigem) {
+                botaoOrigem.focus();
+                botaoOrigem = null;
+            }
+        });
+
+        formulario.addEventListener('submit', function () {
+            var confirmar = formulario.querySelector('.btn--perigo');
+
+            if (confirmar) {
+                confirmar.disabled = true;
+                confirmar.textContent = 'Excluindo…';
+                confirmar.setAttribute('aria-busy', 'true');
+            }
+        });
+    })();
+</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
