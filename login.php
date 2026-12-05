@@ -7,14 +7,6 @@ require __DIR__ . '/includes/header.php';
 <section class="auth" aria-labelledby="titulo-login">
     <div class="auth__conteudo">
         <div class="auth__cartao">
-            <div class="auth__banner">
-                <img
-                    src="assets/img/techpath-login-ilustracao-mobile.png"
-                    alt=""
-                    aria-hidden="true"
-                >
-            </div>
-
             <h1 id="titulo-login">Entrar</h1>
             <p class="auth__subtitulo">Entre para continuar</p>
 
