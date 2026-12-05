@@ -19,8 +19,9 @@ e seguido na implementação do `assets/css/style.css`.
 4. **Mobile-first.** Desenhar para 360px e ampliar; nunca o contrário.
 5. **Acessível por padrão.** Contraste, foco visível, rótulos e teclado não
    são etapa final.
-6. **Leve.** Sem fontes externas, sem ícones decorativos pesados, sem
-   animações que distraiam.
+6. **Leve.** Sem CDN. Fontes self-hosted (arquivo no projeto, licença OFL)
+   são permitidas. Sem ícones decorativos pesados, sem animações que
+   distraiam.
 
 ---
 
@@ -32,7 +33,11 @@ e seguido na implementação do `assets/css/style.css`.
   grandes.
 - **Tom:** "você" direto, encorajador, sem jargão. Ex.: "Você ainda não tem
   trilhas" em vez de "Nenhum registro encontrado".
-- **Logotipo:** apenas texto "TechPath" em peso 700. Sem imagem no MVP.
+- **Logotipo:** troféu (imagem) + texto "TechPath" em fonte pixelada
+  "Press Start 2P" (self-hosted). O troféu usa amarelo-ouro (#ffd700)
+  com estrelas rosa (#db2777); o texto usa rosa com contorno
+  --cor-destaque-escura. A imagem vive em assets/img/; a fonte em
+  assets/fonts/. O favicon usa o troféu quadrado (assets/img/).
 
 ---
 
@@ -240,6 +245,10 @@ momentos de destaque (herói, título de trilha, estado vazio grande).
 | Corpo | 1rem | 400 | 1,6 | — |
 | Apoio / legenda | 0,875rem | 400 | 1,5 | — |
 | Rótulo de campo | 0,9375rem | 600 | 1,4 | — |
+
+Fonte de destaque: "Press Start 2P" (self-hosted, OFL), usada apenas
+em .logo-texto e títulos de celebração (.momento). Não usar em corpo
+de texto nem em formulários.
 
 - Largura máxima de leitura: **68ch** (textos de área e descrições).
 - Nunca texto em caixa alta para frases inteiras; apenas em badges curtos.
@@ -662,6 +671,13 @@ título + duas linhas de descrição, em lavanda clara.
 - **Regra:** não usar em atividades manuais e não usar em nenhum outro
   contexto. É o marcador de transparência da origem.
 
+### 7.20 `.logo-texto` — texto pixelado da marca
+
+Fonte "Press Start 2P", cor --cor-destaque, contorno 2px
+--cor-destaque-escura, text-shadow 2px 2px 0 --cor-destaque-escura,
+uppercase, letter-spacing 0.05em. Usado no header e no login ao lado do
+troféu. Não usar em botões nem em navegação.
+
 ---
 
 ## 8. Movimento
@@ -746,6 +762,7 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 .badge  .badge--pendente  .badge--concluida
 .progresso  .progresso__barra  .progresso__texto
 .estado-vazio
+.logo-texto
 .ia-form  .ia-form__cabecalho  .ia-form__icone
 .sugestoes  .sugestoes__barra  .sugestoes__contagem
 .sugestao  .sugestao--selecionada  .sugestao--enviando
