@@ -335,6 +335,18 @@ a:hover {
     box-shadow: var(--sombra-1);
 }
 
+.auth__banner {
+    display: block;
+    margin: 0 auto var(--esp-4);
+    max-width: 360px;
+}
+
+.auth__banner img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
 .auth__ilustracao {
     display: flex;
     justify-content: center;
@@ -1628,6 +1640,10 @@ a:hover {
     .auth__cartao {
         flex: 0 0 400px;
         padding: var(--esp-6);
+    }
+
+    .auth__banner {
+        display: none;
     }
 
     .auth__ilustracao {
