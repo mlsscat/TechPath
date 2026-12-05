@@ -82,7 +82,6 @@ $links_navegacao = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#db2777">
-    <link rel="icon" type="image/svg+xml" href="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>">
     <link rel="icon" type="image/png" sizes="32x32" href="<?php echo $escapar($url('assets/img/favicon-32.png')); ?>">
     <link rel="icon" type="image/png" sizes="48x48" href="<?php echo $escapar($url('assets/img/favicon-48.png')); ?>">
     <link rel="icon" type="image/png" sizes="16x16" href="<?php echo $escapar($url('assets/img/favicon-16.png')); ?>">
@@ -96,13 +95,6 @@ $links_navegacao = [
     <header class="cabecalho">
         <div class="container cabecalho__interno">
             <a class="cabecalho__logo" href="<?php echo $escapar($url('painel.php')); ?>">
-                <img
-                    class="cabecalho__logo-trofeu"
-                    src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
-                    alt=""
-                    width="36"
-                    height="36"
-                >
                 <span class="logo-nome">TechPath</span>
             </a>
 

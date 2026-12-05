@@ -54,10 +54,10 @@ require __DIR__ . '/includes/header.php';
         </div>
         <div class="auth__ilustracao">
             <img
-                src="assets/img/techpath-login-ilustracao.png"
+                src="assets/img/techpath-login-ilustracao-v2.svg"
                 alt=""
-                width="500"
-                height="500"
+                width="600"
+                height="520"
                 aria-hidden="true"
             >
         </div>

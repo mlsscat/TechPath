@@ -33,11 +33,10 @@ e seguido na implementação do `assets/css/style.css`.
   grandes.
 - **Tom:** "você" direto, encorajador, sem jargão. Ex.: "Você ainda não tem
   trilhas" em vez de "Nenhum registro encontrado".
-- **Logotipo:** troféu (imagem) + texto "TechPath" em fonte pixelada
-  "Press Start 2P" (self-hosted). O troféu usa amarelo-ouro (#ffd700)
-  com estrelas rosa (#db2777); o texto usa rosa com contorno
-  --cor-destaque-escura. A imagem vive em assets/img/; a fonte em
-  assets/fonts/. O favicon usa o troféu quadrado (assets/img/).
+- **Logotipo:** apenas o texto "TechPath" no header, na classe `.logo-nome`,
+  em fonte legível. A fonte pixelada "Press Start 2P" (self-hosted)
+  permanece no projeto para detalhes de celebração. A fonte vive em
+  assets/fonts/; os favicons usam os arquivos em assets/img/.
 
 ---
 
@@ -675,8 +674,8 @@ título + duas linhas de descrição, em lavanda clara.
 
 Fonte "Press Start 2P", cor --cor-destaque, contorno 2px
 --cor-destaque-escura, text-shadow 2px 2px 0 --cor-destaque-escura,
-uppercase, letter-spacing 0.05em. Usado no header e no login ao lado do
-troféu. Não usar em botões nem em navegação.
+uppercase, letter-spacing 0.05em. Reservado a detalhes pontuais da marca.
+Não usar em botões nem em navegação.
 
 ---
 
