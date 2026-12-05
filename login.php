@@ -4,18 +4,19 @@ declare(strict_types=1);
 $titulo_pagina = 'Entrar';
 require __DIR__ . '/includes/header.php';
 ?>
-<section class="auth" aria-labelledby="titulo-login">
-    <div class="auth__cartao">
-        <div class="auth__marca">
-            <img
-                class="auth__marca-trofeu"
-                src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
-                alt=""
-                width="56"
-                height="56"
-            >
-            <span class="logo-texto">TechPath</span>
-        </div>
+<section class="login-container" aria-labelledby="titulo-login">
+    <div class="login-logo">
+        <img
+            class="login-logo__trofeu"
+            src="<?php echo $escapar($url('assets/img/favicon-180.png')); ?>"
+            alt=""
+            width="160"
+            height="160"
+        >
+        <span class="logo-texto">TechPath</span>
+    </div>
+
+    <div class="login-card">
         <h1 id="titulo-login">Entrar</h1>
         <p class="auth__subtitulo">Entre para continuar</p>
 

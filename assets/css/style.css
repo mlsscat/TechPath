@@ -74,6 +74,7 @@
     --cor-fundo:        #fdf8fb;
     --cor-superficie:   #ffffff;
     --cor-desabilitado: #b9a3ae;
+    --gradiente-fundo:  linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #ffedd5 100%);
 
     /* Tipografia */
     --fonte-base: system-ui, -apple-system, "Segoe UI", Roboto,
@@ -129,6 +130,7 @@ body {
     min-height: 100vh;
     margin: 0;
     background: var(--cor-fundo);
+    background: linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #ffedd5 100%);
     color: var(--cor-texto);
     font-family: var(--fonte-base);
     font-size: 1rem;
@@ -239,8 +241,8 @@ a:hover {
 }
 
 .cabecalho__logo-trofeu {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2rem;
+    height: 2rem;
 }
 
 .cabecalho__logo .logo-texto {
@@ -368,6 +370,42 @@ a:hover {
 
 .auth__link:hover {
     color: var(--cor-primaria-escura);
+}
+
+/* Login em duas colunas — logo à esquerda, formulário à direita */
+.login-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--esp-7);
+    min-height: calc(100vh - 120px);
+    padding: var(--esp-4);
+}
+
+.login-logo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.login-logo__trofeu {
+    width: 6rem;
+    height: 6rem;
+}
+
+.login-logo .logo-texto {
+    margin-top: var(--esp-4);
+    font-size: 1rem;
+}
+
+.login-card {
+    width: 100%;
+    max-width: 400px;
+    padding: var(--esp-5);
+    border-radius: var(--raio-lg);
+    background: var(--cor-superficie);
+    box-shadow: var(--sombra-2);
 }
 
 /* ==========================================================================
@@ -1564,13 +1602,17 @@ a:hover {
         --altura-header: 64px;
     }
 
-    .cabecalho__logo-trofeu {
-        width: 2.5rem;
-        height: 2.5rem;
-    }
-
     .cabecalho__logo .logo-texto {
         font-size: 0.875rem;
+    }
+
+    .login-logo__trofeu {
+        width: 10rem;
+        height: 10rem;
+    }
+
+    .login-logo .logo-texto {
+        font-size: 1.5rem;
     }
 
     .cabecalho__nav {
@@ -1599,6 +1641,22 @@ a:hover {
 
     h1 {
         font-size: 2rem;
+    }
+}
+
+@media (max-width: 1024px) {
+    body {
+        /* Gradiente mais suave no celular para não pesar. */
+        background: var(--cor-fundo);
+        background: linear-gradient(180deg, #fdf2f8 0%, #fef3f7 55%, #fff7ed 100%);
+    }
+
+    .login-container {
+        flex-direction: column;
+    }
+
+    .login-logo {
+        margin-bottom: var(--esp-5);
     }
 }
 
