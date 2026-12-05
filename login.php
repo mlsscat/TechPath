@@ -44,15 +44,14 @@ require __DIR__ . '/includes/header.php';
                 <a class="auth__link" href="cadastro.php">Não tem conta? Criar conta</a>
             </p>
         </div>
-        <div class="auth__marca">
+        <div class="auth__ilustracao">
             <img
-                class="auth__marca-trofeu"
-                src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
+                src="assets/img/techpath-login-ilustracao.png"
                 alt=""
-                width="56"
-                height="56"
+                width="500"
+                height="500"
+                aria-hidden="true"
             >
-            <span class="logo-texto">TechPath</span>
         </div>
     </div>
 </section>

@@ -335,20 +335,19 @@ a:hover {
     box-shadow: var(--sombra-1);
 }
 
-.auth__marca {
-    display: inline-flex;
+.auth__ilustracao {
+    display: flex;
+    justify-content: center;
     align-items: center;
-    gap: var(--esp-3);
-    margin-bottom: var(--esp-5);
+    max-width: 500px;
+    width: 100%;
+    flex: 1 1 auto;
 }
 
-.auth__marca-trofeu {
-    width: 3.5rem;
-    height: 3.5rem;
-}
-
-.auth__marca .logo-texto {
-    font-size: 1rem;
+.auth__ilustracao img {
+    width: 100%;
+    height: auto;
+    display: block;
 }
 
 .auth__subtitulo {
@@ -1582,8 +1581,8 @@ a:hover {
 }
 
 @media (max-width: 1023px) {
-    .auth__marca {
-        order: -1;
+    .auth__ilustracao {
+        display: none;
     }
 }
 
@@ -1620,20 +1619,20 @@ a:hover {
     .auth__conteudo {
         flex-direction: row;
         gap: var(--esp-7);
-    }
-
-    .auth__marca {
-        flex: 0 0 auto;
-    }
-
-    .auth__marca-trofeu {
-        width: 160px;
-        height: auto;
+        align-items: center;
+        justify-content: center;
+        max-width: 1100px;
+        margin: 0 auto;
     }
 
     .auth__cartao {
         flex: 0 0 400px;
         padding: var(--esp-6);
+    }
+
+    .auth__ilustracao {
+        flex: 1 1 0;
+        max-width: 520px;
     }
 
     /* Neutraliza o auto apenas no login para centralizar o conjunto. */
