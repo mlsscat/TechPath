@@ -37,6 +37,10 @@ e seguido na implementação do `assets/css/style.css`.
   system-ui 700, cor vinho (#9d174d). Sem troféu. Favicon: notebook,
   em favicon.svg, icon-192.png, icon-512.png, apple-touch-icon.png.
 
+Faixa horizontal da trilha: assets/img/techpath-faixa-trilha.svg, com ponto
+vinho → check teal → código azul → troféu dourado. Aparece no login apenas
+em telas menores (< 1024px), acima do formulário; oculta no desktop.
+
 ---
 
 ## 3. Cores
@@ -248,9 +252,9 @@ momentos de destaque (herói, título de trilha, estado vazio grande).
 | Apoio / legenda | 0,875rem | 400 | 1,5 | — |
 | Rótulo de campo | 0,9375rem | 600 | 1,4 | — |
 
-Fonte de destaque: "Press Start 2P" (self-hosted, OFL), usada apenas
-em títulos de celebração (.momento). Não usar em corpo de texto nem em
-formulários.
+A fonte pixelada Press Start 2P foi removida do projeto. O header e os
+títulos usam system-ui (peso 700/800). Não há fonte self-hosted em uso no
+momento.
 
 - Largura máxima de leitura: **68ch** (textos de área e descrições).
 - Nunca texto em caixa alta para frases inteiras; apenas em badges curtos.
@@ -678,6 +682,13 @@ título + duas linhas de descrição, em lavanda clara.
 SVG da segunda coluna do login (notebook + caminho), `aria-hidden="true"`,
 oculto no mobile. Usa `assets/img/techpath-login-ilustracao-v2.svg`.
 
+### 7.21 `.auth__faixa`
+
+Faixa horizontal do caminho (ponto vinho → check teal → código azul →
+troféu dourado), em `assets/img/techpath-faixa-trilha.svg`.
+Visível apenas em telas < 1024px, acima do formulário de login;
+oculta no desktop. `aria-hidden="true"` (decorativa).
+
 ---
 
 ## 8. Movimento
@@ -804,6 +815,7 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
   (ação), teal (conquista) ou neutros.
 - Não usar troféu como logotipo, ícone de header ou favicon.
 - Não usar gradiente colorido no fundo.
+- Não usar fonte pixelada no header nem em títulos.
 
 ---
 
