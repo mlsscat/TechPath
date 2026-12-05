@@ -38,7 +38,6 @@ e seguido na implementação do `assets/css/style.css`.
   com estrelas rosa (#db2777); o texto usa rosa com contorno
   --cor-destaque-escura. A imagem vive em assets/img/; a fonte em
   assets/fonts/. O favicon usa o troféu quadrado (assets/img/).
-- O fundo do site usa gradiente suave (rosa → pêssego) para acolhimento.
 
 ---
 
@@ -62,8 +61,6 @@ rosado.
 O pastel é sempre **fundo ou detalhe**, nunca cor de texto. Textos e ícones
 informativos usam os neutros escuros ou as versões escuras das cores
 semânticas.
-
-O fundo de página pode usar gradiente suave nas cores pastéis (rosa, pêssego) para não ser um branco chapado.
 
 ### 3.2 Tokens
 
@@ -126,7 +123,6 @@ O fundo de página pode usar gradiente suave nas cores pastéis (rosa, pêssego)
   --cor-fundo:           #fdf8fb;
   --cor-superficie:      #ffffff;
   --cor-desabilitado:    #b9a3ae;
-  --gradiente-fundo:     linear-gradient(135deg, #fdf2f8 0%, #fce7f3 50%, #ffedd5 100%);
 }
 ```
 

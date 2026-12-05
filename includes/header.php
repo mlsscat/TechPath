@@ -95,13 +95,13 @@ $links_navegacao = [
 
     <header class="cabecalho">
         <div class="container cabecalho__interno">
-            <a class="cabecalho__logo" href="<?php echo $escapar($url('index.php')); ?>">
+            <a class="cabecalho__logo" href="<?php echo $escapar($url('painel.php')); ?>">
                 <img
                     class="cabecalho__logo-trofeu"
-                    src="<?php echo $escapar($url('assets/img/favicon-180.png')); ?>"
+                    src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
                     alt=""
-                    width="32"
-                    height="32"
+                    width="36"
+                    height="36"
                 >
                 <span class="logo-texto">TechPath</span>
             </a>
