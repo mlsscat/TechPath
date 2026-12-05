@@ -4,6 +4,14 @@
  * Mobile-first; breakpoints em 640px, 768px e 1024px no fim do arquivo.
  */
 
+@font-face {
+    font-family: "Press Start 2P";
+    src: url("../fonts/press-start-2p-latin.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
 /* ==========================================================================
    1. Tokens
    ========================================================================== */
@@ -72,6 +80,7 @@
                   "Helvetica Neue", Arial, sans-serif;
     --fonte-titulo: system-ui, -apple-system, "Segoe UI", Roboto,
                     "Helvetica Neue", Arial, sans-serif;
+    --fonte-destaque: "Press Start 2P", var(--fonte-titulo);
 
     /* Espaçamento (base 4px) */
     --esp-1: 0.25rem;
@@ -222,16 +231,40 @@ a:hover {
 }
 
 .cabecalho__logo {
+    display: inline-flex;
     flex-shrink: 0;
-    color: var(--cor-texto);
-    font-size: 1.25rem;
-    font-weight: 700;
-    letter-spacing: -0.01em;
+    align-items: center;
+    gap: var(--esp-2);
     line-height: 1;
 }
 
-.cabecalho__logo:hover {
-    color: var(--cor-primaria);
+.cabecalho__logo-trofeu {
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
+.cabecalho__logo .logo-texto {
+    font-size: 0.75rem;
+}
+
+/* Texto pixelado da marca — DESIGN.md §7.20 */
+.logo-texto {
+    color: var(--cor-destaque);
+    font-family: var(--fonte-destaque);
+    font-size: 0.875rem;
+    font-weight: 400;
+    letter-spacing: 0.05em;
+    line-height: 1.4;
+    text-transform: uppercase;
+    -webkit-text-stroke: 2px var(--cor-destaque-escura);
+    text-shadow: 2px 2px 0 var(--cor-destaque-escura);
+}
+
+/* Títulos de celebração — DESIGN.md §4 e §7.14 */
+.momento strong {
+    font-family: var(--fonte-destaque);
+    font-weight: 400;
+    letter-spacing: 0.02em;
 }
 
 .cabecalho__nav {
@@ -278,6 +311,22 @@ a:hover {
     border-radius: var(--raio-lg);
     background: var(--cor-superficie);
     box-shadow: var(--sombra-1);
+}
+
+.auth__marca {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--esp-3);
+    margin-bottom: var(--esp-5);
+}
+
+.auth__marca-trofeu {
+    width: 3.5rem;
+    height: 3.5rem;
+}
+
+.auth__marca .logo-texto {
+    font-size: 1rem;
 }
 
 .auth__subtitulo {
@@ -1513,6 +1562,15 @@ a:hover {
 @media (min-width: 1024px) {
     :root {
         --altura-header: 64px;
+    }
+
+    .cabecalho__logo-trofeu {
+        width: 2.5rem;
+        height: 2.5rem;
+    }
+
+    .cabecalho__logo .logo-texto {
+        font-size: 0.875rem;
     }
 
     .cabecalho__nav {
