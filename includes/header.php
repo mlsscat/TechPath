@@ -81,7 +81,7 @@ $links_navegacao = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#db2777">
+    <meta name="theme-color" content="#9d174d">
     <link rel="icon" type="image/svg+xml" href="<?php echo $escapar($url('assets/img/favicon.svg')); ?>">
     <link rel="icon" type="image/png" sizes="192x192" href="<?php echo $escapar($url('assets/img/icon-192.png')); ?>">
     <link rel="icon" type="image/png" sizes="512x512" href="<?php echo $escapar($url('assets/img/icon-512.png')); ?>">
@@ -95,6 +95,13 @@ $links_navegacao = [
     <header class="cabecalho">
         <div class="container cabecalho__interno">
             <a class="cabecalho__logo" href="<?php echo $escapar($url('painel.php')); ?>">
+                <img
+                    src="<?php echo $escapar($url('assets/img/favicon.svg')); ?>"
+                    alt=""
+                    aria-hidden="true"
+                    width="32"
+                    height="32"
+                >
                 <span class="logo-nome">TechPath</span>
             </a>
 

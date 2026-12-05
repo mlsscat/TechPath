@@ -18,11 +18,11 @@
 
 :root {
     /* Acento — cor-assinatura */
-    --cor-destaque:        #db2777;
-    --cor-destaque-escura: #be185d;
+    --cor-destaque:        #9d174d;
+    --cor-destaque-escura: #831843;
     --cor-destaque-clara:  #fce7f3;
     --cor-destaque-suave:  #fdf2f8;
-    --cor-foco:            rgba(219, 39, 119, 0.35);
+    --cor-foco:            rgba(157, 23, 77, 0.35);
 
     /* Primária = acento */
     --cor-primaria:        var(--cor-destaque);
@@ -59,6 +59,10 @@
     --cor-erro-clara:    #ffe4e6;
     --cor-info:          #5b21b6;
     --cor-info-clara:    #ede9fe;
+
+    /* Azul — apoio neutro */
+    --cor-azul:          #1e3a5f;
+    --cor-azul-clara:    #e2e8f0;
 
     /* IA — lavanda/roxo exclusivo de sugestões geradas por IA */
     --cor-ia:       var(--cor-info);
@@ -238,30 +242,19 @@ a:hover {
     line-height: 1;
 }
 
-.cabecalho__logo .logo-texto {
-    font-size: 0.75rem;
+.cabecalho__logo img {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
 }
 
-/* Texto pixelado da marca — DESIGN.md §7.20 */
-.logo-texto {
-    color: var(--cor-destaque);
-    font-family: var(--fonte-destaque);
-    font-size: 0.875rem;
-    font-weight: 400;
-    letter-spacing: 0.05em;
-    line-height: 1.4;
-    text-transform: uppercase;
-    -webkit-text-stroke: 2px var(--cor-destaque-escura);
-    text-shadow: 2px 2px 0 var(--cor-destaque-escura);
-}
-
-/* Nome da marca no header — fonte legível */
+/* Nome da marca no header — ícone + texto em vinho */
 .logo-nome {
-    font-family: var(--fonte-titulo);
+    font-family: system-ui, sans-serif;
     font-weight: 700;
     font-size: 1.25rem;
-    color: var(--cor-texto);
-    letter-spacing: 0.02em;
+    color: var(--cor-destaque);
+    letter-spacing: -0.01em;
 }
 
 /* Títulos de celebração — DESIGN.md §4 e §7.14 */
@@ -1586,6 +1579,17 @@ a:hover {
     }
 }
 
+@media (max-width: 360px) {
+    .logo-nome {
+        font-size: 1.05rem;
+    }
+
+    .cabecalho__logo img {
+        width: 26px;
+        height: 26px;
+    }
+}
+
 @media (max-width: 1023px) {
     .auth__ilustracao {
         display: none;
@@ -1595,10 +1599,6 @@ a:hover {
 @media (min-width: 1024px) {
     :root {
         --altura-header: 64px;
-    }
-
-    .cabecalho__logo .logo-texto {
-        font-size: 0.875rem;
     }
 
     .cabecalho__nav {
