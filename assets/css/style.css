@@ -322,6 +322,19 @@ a:hover {
     box-shadow: var(--sombra-1);
 }
 
+.auth__faixa {
+    display: none;
+    width: 100%;
+    max-width: 480px;
+    margin: 0 auto var(--esp-4);
+}
+
+.auth__faixa img {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
 .auth__banner {
     display: block;
     margin: 0 auto var(--esp-4);
@@ -1591,6 +1604,10 @@ a:hover {
 }
 
 @media (max-width: 1023px) {
+    .auth__faixa {
+        display: block;
+    }
+
     .auth__ilustracao {
         display: none;
     }
@@ -1635,7 +1652,12 @@ a:hover {
         display: none;
     }
 
+    .auth__faixa {
+        display: none;
+    }
+
     .auth__ilustracao {
+        display: flex;
         flex: 1 1 0;
         max-width: 520px;
     }

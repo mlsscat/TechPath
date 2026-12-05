@@ -6,6 +6,10 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="auth" aria-labelledby="titulo-login">
     <div class="auth__conteudo">
+        <div class="auth__faixa" aria-hidden="true">
+            <img src="<?php echo $escapar($url('assets/img/techpath-faixa-trilha.svg')); ?>"
+                 alt="" width="600" height="80">
+        </div>
         <div class="auth__cartao">
             <h1 id="titulo-login">Entrar</h1>
             <p class="auth__subtitulo">Entre para continuar</p>
