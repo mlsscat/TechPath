@@ -33,29 +33,28 @@ e seguido na implementação do `assets/css/style.css`.
   grandes.
 - **Tom:** "você" direto, encorajador, sem jargão. Ex.: "Você ainda não tem
   trilhas" em vez de "Nenhum registro encontrado".
-- **Logotipo:** apenas o texto "TechPath" no header, na classe `.logo-nome`,
-  em fonte legível. A fonte pixelada "Press Start 2P" (self-hosted)
-  permanece no projeto para detalhes de celebração. A fonte vive em
-  assets/fonts/; os favicons usam os arquivos em assets/img/.
+- **Logotipo:** ícone do notebook (favicon.svg) + texto "TechPath" em
+  system-ui 700, cor vinho (#9d174d). Sem troféu. Favicon: notebook,
+  em favicon.svg, icon-192.png, icon-512.png, apple-touch-icon.png.
 
 ---
 
 ## 3. Cores
 
-Paleta **pastel** construída em torno de `#db2777`, com contraste verificado
+Paleta **pastel** com acento vinho `#9d174d`, com contraste verificado
 para WCAG 2.1 AA (texto normal ≥ 4,5:1).
 
 ### 3.1 Conceito
 
-**Fundo pastel, acento rosa.** O rosa `#db2777` é a cor-assinatura e a
-única cor saturada em ação, link e navegação. O teal de conquista
-(`#0f766e`) é a única outra cor saturada e fica restrito à conclusão.
-Todos os outros tons são pastéis suaves ou neutros com leve undertone
-rosado.
+**Fundo neutro (`#f7f7f8`).** A cor entra em detalhes (botões, links,
+badges), não no fundo. O vinho `#9d174d` é a cor-assinatura e a única cor
+saturada em ação, link e navegação. O teal de conquista (`#0f766e`) é a
+única outra cor saturada e fica restrito à conclusão. Os demais tons são
+pastéis suaves ou neutros.
 
-- **70%** neutros (branco, off-white rosado, textos).
+- **70%** neutros (branco, `#f7f7f8`, textos).
 - **20%** pastéis (fundos de cartões, seções, badges).
-- **10%** rosa de destaque (ações, links, progresso).
+- **10%** vinho de destaque (ações, links, progresso).
 
 O pastel é sempre **fundo ou detalhe**, nunca cor de texto. Textos e ícones
 informativos usam os neutros escuros ou as versões escuras das cores
@@ -66,11 +65,11 @@ semânticas.
 ```css
 :root {
   /* Acento — cor-assinatura */
-  --cor-destaque:        #db2777;
-  --cor-destaque-escura: #be185d;  /* hover/active */
+  --cor-destaque:        #9d174d;
+  --cor-destaque-escura: #831843;  /* hover/active */
   --cor-destaque-clara:  #fce7f3;  /* fundos e badges */
   --cor-destaque-suave:  #fdf2f8;  /* fundo de página/seção */
-  --cor-foco:            rgba(219, 39, 119, 0.35);
+  --cor-foco:            rgba(157, 23, 77, 0.35);
 
   /* Primária = acento (mantém os componentes já especificados) */
   --cor-primaria:        var(--cor-destaque);
@@ -108,18 +107,22 @@ semânticas.
   --cor-info:            #5b21b6;
   --cor-info-clara:      #ede9fe;
 
+  /* Azul — apoio neutro */
+  --cor-azul:            #1e3a5f;
+  --cor-azul-clara:      #e2e8f0;
+
   /* IA — lavanda/roxo EXCLUSIVO de sugestões geradas por IA */
   --cor-ia:              var(--cor-info);        /* #5b21b6 — texto */
   --cor-ia-clara:        var(--cor-info-clara);  /* #ede9fe — fundo */
   --cor-ia-borda:        #c4b5fd;                /* borda e marcadores */
 
-  /* Neutros com leve undertone rosado */
+  /* Neutros */
   --cor-texto:           #2e1a24;
   --cor-texto-suave:     #6b5563;
   --cor-borda:           #f2e3eb;
   --cor-borda-forte:     #e3c9d6;
   --cor-borda-campo:     #a97e93;  /* 3,45:1 — limite visível de campo */
-  --cor-fundo:           #fdf8fb;
+  --cor-fundo:           #f7f7f8;
   --cor-superficie:      #ffffff;
   --cor-desabilitado:    #b9a3ae;
 }
@@ -136,7 +139,7 @@ semânticas.
 **Regra de conquista:** `--cor-conquista` aparece **somente** em: badge
 "Concluída", barra de progresso em 100% e no componente `.momento`. Nunca
 em botão de ação, nunca em link, nunca em navegação — essas funções são do
-rosa.
+vinho.
 
 #### 3.2.1 Tokens de IA
 
@@ -176,7 +179,7 @@ Lavanda é exclusiva de IA. Pêssego é a assinatura geral.
 
 | Cor | Onde usar | Onde **não** usar |
 |-----|-----------|-------------------|
-| Destaque `#db2777` | botão principal, links, foco, barra de progresso (até 99%), item ativo | fundos grandes, textos longos |
+| Destaque `#9d174d` | botão principal, links, foco, barra de progresso (até 99%), item ativo | fundos grandes, textos longos |
 | Destaque claro `#fce7f3` | badge de área, fundo de destaque, cabeçalho de seção | texto |
 | Pastéis 100 | fundos de cartões, seções, estados vazios, ícones de apoio — **exceto lavanda, que é exclusiva de IA** | texto, botões |
 | Pastéis 200 | bordas de destaque, marcadores, detalhes gráficos — **exceto lavanda, que é exclusiva de IA** | texto |
@@ -196,12 +199,12 @@ Lavanda é exclusiva de IA. Pêssego é a assinatura geral.
 | Combinação | Razão |
 |------------|-------|
 | Texto `#2e1a24` sobre branco | 16,3:1 |
-| Texto `#2e1a24` sobre fundo `#fdf8fb` | 15,5:1 |
+| Texto `#2e1a24` sobre fundo `#f7f7f8` | 15,2:1 |
 | Texto suave `#6b5563` sobre branco | 6,8:1 |
 | Texto `#2e1a24` sobre rosa `#fce7f3` | 13,9:1 |
 | Texto `#2e1a24` sobre lavanda `#ede9fe` | 13,7:1 |
-| Branco sobre destaque `#db2777` | 4,6:1 (AA) |
-| Branco sobre destaque escuro `#be185d` | 6,0:1 |
+| Branco sobre destaque `#9d174d` | 7,9:1 (AA) |
+| Branco sobre destaque escuro `#831843` | 9,6:1 |
 | Sucesso `#065f46` sobre `#d1fae5` | 6,8:1 |
 | Erro `#9f1239` sobre `#ffe4e6` | 6,7:1 |
 | Aviso `#92400e` sobre `#fef3c7` | 6,4:1 |
@@ -211,12 +214,12 @@ Lavanda é exclusiva de IA. Pêssego é a assinatura geral.
 
 **Regras de cor:**
 
-1. Texto branco **somente** sobre `#db2777` ou `#be185d`. Nunca sobre
+1. Texto branco **somente** sobre `#9d174d` ou `#831843`. Nunca sobre
    pastel.
 2. Pastel nunca é cor de texto nem de botão; é fundo, borda ou forma.
 3. Cor nunca é o único sinal. Status sempre tem texto ("Pendente",
    "Concluída") além da cor; erro sempre tem ícone/texto além da borda.
-4. Em uma mesma tela, o rosa de destaque aparece em no máximo 3 elementos
+4. Em uma mesma tela, o vinho de destaque aparece em no máximo 3 elementos
    (ação principal, link ativo e progresso), para não competir consigo.
 5. Badges de área usam os pastéis 100 em rotação, sempre com texto escuro.
 
@@ -246,8 +249,8 @@ momentos de destaque (herói, título de trilha, estado vazio grande).
 | Rótulo de campo | 0,9375rem | 600 | 1,4 | — |
 
 Fonte de destaque: "Press Start 2P" (self-hosted, OFL), usada apenas
-em .logo-texto e títulos de celebração (.momento). Não usar em corpo
-de texto nem em formulários.
+em títulos de celebração (.momento). Não usar em corpo de texto nem em
+formulários.
 
 - Largura máxima de leitura: **68ch** (textos de área e descrições).
 - Nunca texto em caixa alta para frases inteiras; apenas em badges curtos.
@@ -670,12 +673,10 @@ título + duas linhas de descrição, em lavanda clara.
 - **Regra:** não usar em atividades manuais e não usar em nenhum outro
   contexto. É o marcador de transparência da origem.
 
-### 7.20 `.logo-texto` — texto pixelado da marca
+### 7.20 `.auth__ilustracao` — ilustração do login
 
-Fonte "Press Start 2P", cor --cor-destaque, contorno 2px
---cor-destaque-escura, text-shadow 2px 2px 0 --cor-destaque-escura,
-uppercase, letter-spacing 0.05em. Reservado a detalhes pontuais da marca.
-Não usar em botões nem em navegação.
+SVG da segunda coluna do login (notebook + caminho), `aria-hidden="true"`,
+oculto no mobile. Usa `assets/img/techpath-login-ilustracao-v2.svg`.
 
 ---
 
@@ -761,7 +762,7 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 .badge  .badge--pendente  .badge--concluida
 .progresso  .progresso__barra  .progresso__texto
 .estado-vazio
-.logo-texto
+.auth__ilustracao
 .ia-form  .ia-form__cabecalho  .ia-form__icone
 .sugestoes  .sugestoes__barra  .sugestoes__contagem
 .sugestao  .sugestao--selecionada  .sugestao--enviando
@@ -777,7 +778,7 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
 
 ## 12. O que evitar
 
-- Gradientes fortes, sombras pesadas e excesso de rosa saturado na tela
+- Gradientes fortes, sombras pesadas e excesso de cor saturada na tela
   inteira.
 - Três ou mais pastéis competindo no mesmo bloco.
 - Texto branco ou claro sobre fundo pastel.
@@ -799,8 +800,10 @@ Nomenclatura simples, tipo BEM leve e em `kebab-case`:
   esse papel quando a IA entrou no produto — ver 3.3).
 - Criar um segundo tom de roxo "para decoração" tentando manter a
   assinatura antiga (gera ambiguidade visual; não fazer).
-- Usar lavanda em botão de ação, navegação ou status — esses usam rosa
+- Usar lavanda em botão de ação, navegação ou status — esses usam vinho
   (ação), teal (conquista) ou neutros.
+- Não usar troféu como logotipo, ícone de header ou favicon.
+- Não usar gradiente colorido no fundo.
 
 ---
 
