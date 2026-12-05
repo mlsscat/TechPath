@@ -82,10 +82,10 @@ $links_navegacao = [
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#db2777">
-    <link rel="icon" type="image/png" sizes="32x32" href="<?php echo $escapar($url('assets/img/favicon-32.png')); ?>">
-    <link rel="icon" type="image/png" sizes="48x48" href="<?php echo $escapar($url('assets/img/favicon-48.png')); ?>">
-    <link rel="icon" type="image/png" sizes="16x16" href="<?php echo $escapar($url('assets/img/favicon-16.png')); ?>">
-    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo $escapar($url('assets/img/favicon-180.png')); ?>">
+    <link rel="icon" type="image/svg+xml" href="<?php echo $escapar($url('assets/img/favicon.svg')); ?>">
+    <link rel="icon" type="image/png" sizes="192x192" href="<?php echo $escapar($url('assets/img/icon-192.png')); ?>">
+    <link rel="icon" type="image/png" sizes="512x512" href="<?php echo $escapar($url('assets/img/icon-512.png')); ?>">
+    <link rel="apple-touch-icon" sizes="180x180" href="<?php echo $escapar($url('assets/img/apple-touch-icon.png')); ?>">
     <title><?php echo $escapar($titulo_completo); ?></title>
     <link rel="stylesheet" href="<?php echo $escapar($url('assets/css/style.css')); ?>">
 </head>
