@@ -6,16 +6,6 @@ require __DIR__ . '/includes/header.php';
 ?>
 <section class="auth" aria-labelledby="titulo-login">
     <div class="auth__conteudo">
-        <div class="auth__marca">
-            <img
-                class="auth__marca-trofeu"
-                src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
-                alt=""
-                width="56"
-                height="56"
-            >
-            <span class="logo-texto">TechPath</span>
-        </div>
         <div class="auth__cartao">
             <h1 id="titulo-login">Entrar</h1>
             <p class="auth__subtitulo">Entre para continuar</p>
@@ -53,6 +43,16 @@ require __DIR__ . '/includes/header.php';
             <p class="auth__alternativa">
                 <a class="auth__link" href="cadastro.php">Não tem conta? Criar conta</a>
             </p>
+        </div>
+        <div class="auth__marca">
+            <img
+                class="auth__marca-trofeu"
+                src="<?php echo $escapar($url('assets/img/trofeu.svg')); ?>"
+                alt=""
+                width="56"
+                height="56"
+            >
+            <span class="logo-texto">TechPath</span>
         </div>
     </div>
 </section>

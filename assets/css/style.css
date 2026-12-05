@@ -261,6 +261,15 @@ a:hover {
     text-shadow: 2px 2px 0 var(--cor-destaque-escura);
 }
 
+/* Nome da marca no header — fonte legível */
+.logo-nome {
+    font-family: var(--fonte-titulo);
+    font-weight: 700;
+    font-size: 1.25rem;
+    color: var(--cor-texto);
+    letter-spacing: 0.02em;
+}
+
 /* Títulos de celebração — DESIGN.md §4 e §7.14 */
 .momento strong {
     font-family: var(--fonte-destaque);
@@ -307,7 +316,12 @@ a:hover {
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: var(--esp-5);
+    justify-content: center;
+    gap: var(--esp-6);
+    min-height: calc(100vh - var(--altura-header) - 120px);
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: var(--esp-4);
 }
 
 .auth__cartao {
@@ -1567,6 +1581,12 @@ a:hover {
     }
 }
 
+@media (max-width: 1023px) {
+    .auth__marca {
+        order: -1;
+    }
+}
+
 @media (min-width: 1024px) {
     :root {
         --altura-header: 64px;
@@ -1599,8 +1619,6 @@ a:hover {
 
     .auth__conteudo {
         flex-direction: row;
-        align-items: center;
-        justify-content: center;
         gap: var(--esp-7);
     }
 
@@ -1608,9 +1626,19 @@ a:hover {
         flex: 0 0 auto;
     }
 
+    .auth__marca-trofeu {
+        width: 160px;
+        height: auto;
+    }
+
     .auth__cartao {
         flex: 0 0 400px;
         padding: var(--esp-6);
+    }
+
+    /* Neutraliza o auto apenas no login para centralizar o conjunto. */
+    .auth__conteudo .auth__cartao {
+        margin-inline: 0;
     }
 
     .grid {

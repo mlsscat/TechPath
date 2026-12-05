@@ -103,7 +103,7 @@ $links_navegacao = [
                     width="36"
                     height="36"
                 >
-                <span class="logo-texto">TechPath</span>
+                <span class="logo-nome">TechPath</span>
             </a>
 
             <nav class="cabecalho__nav" aria-label="Navegação principal">
