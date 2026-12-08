@@ -6,8 +6,9 @@ declare(strict_types=1);
  *
  * Lista visual com dados de exemplo fixos. A persistência entra na Fase 3
  * do PLANO.md; até lá, esta página valida as abas, a grade de cartões, o
- * destaque de progresso e as ações de cada trilha. A confirmação e o token
- * CSRF do botão "Excluir" entram junto com a persistência.
+ * destaque de progresso e as ações de cada trilha. O diálogo de confirmação
+ * já abre com o nome correto, mas ainda não exclui: o POST e o token CSRF
+ * entram junto com a persistência (Fase 3).
  */
 
 if (!function_exists('e')) {
@@ -201,7 +202,7 @@ require __DIR__ . '/../includes/header.php';
                                 type="button"
                                 data-excluir-trilha
                                 data-id="<?php echo (int) $trilha['id']; ?>"
-                                data-titulo="<?php echo e($trilha['titulo']); ?>"
+                                data-trilha-nome="<?php echo e($trilha['titulo']); ?>"
                             >Excluir</button>
                         </div>
                     </div>
@@ -225,7 +226,9 @@ require __DIR__ . '/../includes/header.php';
     >
         <input type="hidden" name="id" value="" data-excluir-id>
 
-        <h2 class="dialogo-excluir__titulo" id="dialogo-excluir-titulo">Excluir a trilha?</h2>
+        <h2 class="dialogo-excluir__titulo" id="dialogo-excluir-titulo">
+            Excluir a trilha "<span id="nome-trilha-excluir"></span>"?
+        </h2>
         <p class="dialogo-excluir__texto" id="dialogo-excluir-texto">
             As atividades dela também serão excluídas. Esta ação não pode ser desfeita.
         </p>
@@ -233,99 +236,10 @@ require __DIR__ . '/../includes/header.php';
         <div class="dialogo-excluir__acoes">
             <button class="btn btn--discreto" type="button" data-fechar-dialogo>Cancelar</button>
             <div class="dialogo-excluir__perigo">
-                <button class="btn btn--perigo" type="submit">Excluir</button>
+                <button class="btn btn--perigo" type="button" data-confirmar-exclusao>Excluir</button>
             </div>
         </div>
     </form>
 </dialog>
 
-<script>
-    /* O <dialog> nativo já prende o foco e fecha com Esc. O JS só preenche o
-       título e o id da trilha antes de abrir a confirmação. */
-    (function () {
-        var dialogo = document.getElementById('dialogo-excluir');
-        if (!dialogo || typeof dialogo.showModal !== 'function') {
-            return;
-        }
-
-        var titulo = document.getElementById('dialogo-excluir-titulo');
-        var campoId = dialogo.querySelector('[data-excluir-id]');
-        var formulario = dialogo.querySelector('[data-form-excluir]');
-        var botaoFechar = dialogo.querySelector('[data-fechar-dialogo]');
-        var gatilhos = document.querySelectorAll('[data-excluir-trilha]');
-        var botaoOrigem = null;
-
-        function abrirDialogo(evento) {
-            var botao = evento.currentTarget;
-            var nome = botao.getAttribute('data-titulo') || '';
-            var id = botao.getAttribute('data-id') || '';
-
-            botaoOrigem = botao;
-            campoId.value = id;
-            titulo.textContent = 'Excluir a trilha "' + nome + '"?';
-
-            if (dialogo.open) {
-                dialogo.close();
-            }
-
-            dialogo.showModal();
-            botaoFechar.focus();
-        }
-
-        function fecharDialogo() {
-            dialogo.close();
-        }
-
-        for (var i = 0; i < gatilhos.length; i++) {
-            gatilhos[i].addEventListener('click', abrirDialogo);
-        }
-
-        botaoFechar.addEventListener('click', fecharDialogo);
-
-        dialogo.addEventListener('keydown', function (evento) {
-            if (evento.key !== 'Tab') {
-                return;
-            }
-
-            var focaveis = dialogo.querySelectorAll('button, [href], input:not([type="hidden"]), select, textarea, [tabindex]:not([tabindex="-1"])');
-            var primeiro = focaveis[0];
-            var ultimo = focaveis[focaveis.length - 1];
-
-            if (!primeiro || !ultimo) {
-                return;
-            }
-
-            if (evento.shiftKey && document.activeElement === primeiro) {
-                evento.preventDefault();
-                ultimo.focus();
-            } else if (!evento.shiftKey && document.activeElement === ultimo) {
-                evento.preventDefault();
-                primeiro.focus();
-            }
-        });
-
-        dialogo.addEventListener('click', function (evento) {
-            if (evento.target === dialogo) {
-                dialogo.close();
-            }
-        });
-
-        dialogo.addEventListener('close', function () {
-            if (botaoOrigem) {
-                botaoOrigem.focus();
-                botaoOrigem = null;
-            }
-        });
-
-        formulario.addEventListener('submit', function () {
-            var confirmar = formulario.querySelector('.btn--perigo');
-
-            if (confirmar) {
-                confirmar.disabled = true;
-                confirmar.textContent = 'Excluindo…';
-                confirmar.setAttribute('aria-busy', 'true');
-            }
-        });
-    })();
-</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>

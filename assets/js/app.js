@@ -80,7 +80,6 @@
         var selecionadas = document.getElementById('sugestoes-selecionadas');
         var total = document.getElementById('sugestoes-total');
         var botaoAdicionar = document.getElementById('adicionar-selecionadas');
-        var botaoTodas = document.getElementById('selecionar-todas');
 
         if (!lista || !selecionadas || !total || !botaoAdicionar) {
             return;
@@ -127,22 +126,130 @@
             caixas[i].addEventListener('change', atualizar);
         }
 
-        if (botaoTodas) {
-            botaoTodas.addEventListener('click', function () {
-                var j;
-
-                for (j = 0; j < caixas.length; j++) {
-                    caixas[j].checked = true;
-                }
-
-                atualizar();
-            });
-        }
-
         atualizar();
 
         // DESIGN.md §9.1: foco no primeiro checkbox ao chegar em T14.
         caixas[0].focus();
+    }
+
+    /*
+     * ia/revisar.php — alterna entre marcar e desmarcar todas as sugestões.
+     *
+     * Cada checkbox recebe um evento 'change' para o contador
+     * (initContadorSugestoes) recalcular a contagem e o botão primário.
+     */
+    function initSelecionarTodas() {
+        var botao = document.getElementById('selecionar-todas');
+        var lista = document.getElementById('lista-sugestoes');
+
+        if (!botao || !lista) {
+            return;
+        }
+
+        var caixas = lista.querySelectorAll('.sugestao input[type="checkbox"]');
+
+        if (!caixas.length) {
+            return;
+        }
+
+        function todasMarcadas() {
+            var i;
+
+            for (i = 0; i < caixas.length; i++) {
+                if (!caixas[i].checked) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        function atualizarTexto() {
+            botao.textContent = todasMarcadas() ? 'Desmarcar todas' : 'Selecionar todas';
+        }
+
+        var i;
+
+        botao.addEventListener('click', function () {
+            var marcar = !todasMarcadas();
+            var j;
+
+            for (j = 0; j < caixas.length; j++) {
+                caixas[j].checked = marcar;
+                caixas[j].dispatchEvent(new Event('change', { bubbles: true }));
+            }
+
+            atualizarTexto();
+        });
+
+        for (i = 0; i < caixas.length; i++) {
+            caixas[i].addEventListener('change', atualizarTexto);
+        }
+
+        atualizarTexto();
+    }
+
+    /*
+     * trilhas/index.php — confirmação visual da exclusão.
+     *
+     * O <dialog> nativo prende o foco, fecha com Esc e devolve o foco ao
+     * gatilho. Aqui só preenchemos o nome da trilha, abrimos e fechamos.
+     * Nada é enviado: o POST e o token CSRF entram na Fase 3.
+     */
+    function initConfirmacaoExclusao() {
+        var dialogo = document.getElementById('dialogo-excluir');
+        var nome = document.getElementById('nome-trilha-excluir');
+        var gatilhos = document.querySelectorAll('[data-excluir-trilha]');
+
+        if (!dialogo || !nome || !gatilhos.length || typeof dialogo.showModal !== 'function') {
+            return;
+        }
+
+        var botaoCancelar = dialogo.querySelector('[data-fechar-dialogo]');
+        var botaoConfirmar = dialogo.querySelector('[data-confirmar-exclusao]');
+        var formulario = dialogo.querySelector('[data-form-excluir]');
+        var i;
+
+        function abrir(evento) {
+            nome.textContent = evento.currentTarget.getAttribute('data-trilha-nome') || '';
+
+            if (!dialogo.open) {
+                dialogo.showModal();
+            }
+
+            if (botaoCancelar) {
+                botaoCancelar.focus();
+            }
+        }
+
+        function fechar() {
+            dialogo.close();
+        }
+
+        for (i = 0; i < gatilhos.length; i++) {
+            gatilhos[i].addEventListener('click', abrir);
+        }
+
+        if (botaoCancelar) {
+            botaoCancelar.addEventListener('click', fechar);
+        }
+
+        if (botaoConfirmar) {
+            botaoConfirmar.addEventListener('click', fechar);
+        }
+
+        if (formulario) {
+            formulario.addEventListener('submit', function (evento) {
+                evento.preventDefault();
+                fechar();
+            });
+        }
+
+        dialogo.addEventListener('click', function (evento) {
+            if (evento.target === dialogo) {
+                fechar();
+            }
+        });
     }
 
     /*
@@ -350,6 +457,8 @@
     document.addEventListener('DOMContentLoaded', function () {
         initContadorIA();
         initContadorSugestoes();
+        initSelecionarTodas();
+        initConfirmacaoExclusao();
         initConfirmacaoSenha();
         initValidacaoFlyonUI();
         initMostrarSenhas();
