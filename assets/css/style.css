@@ -692,28 +692,32 @@ a:hover {
 
 /* Validação client-side no padrão FlyonUI (DESIGN.md §7.2).
    As mensagens só aparecem depois que o formulário recebe .validate. */
-.error-message,
-.success-message {
+.validate .error-message {
     display: none;
+    color: var(--cor-erro);
     font-size: 0.875rem;
     line-height: 1.5;
+    margin-top: var(--esp-1);
+}
+
+.validate .success-message {
+    display: none;
+    color: var(--cor-sucesso);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    margin-top: var(--esp-1);
 }
 
 .validate .campo__controle:invalid {
     border-color: var(--cor-erro);
 }
 
-.validate input:invalid ~ .error-message,
-.validate input:valid ~ .success-message {
+.validate .campo__controle:invalid ~ .error-message {
     display: block;
 }
 
-.validate .error-message {
-    color: var(--cor-erro);
-}
-
-.validate .success-message {
-    color: var(--cor-conquista);
+.validate .campo__controle:valid ~ .success-message {
+    display: block;
 }
 
 .campo-check {
