@@ -257,6 +257,21 @@ a:hover {
     letter-spacing: -0.01em;
 }
 
+/* Celebração — surge com um fade curto (DESIGN.md §7.14) */
+@keyframes momento-aparecer {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.momento {
+    animation: momento-aparecer 200ms ease-out;
+}
+
 /* Títulos de celebração — DESIGN.md §4 e §7.14 */
 .momento strong {
     font-family: var(--fonte-destaque);
@@ -1724,4 +1739,19 @@ a:hover {
         animation: none;
         opacity: 1;
     }
+
+    .momento {
+        animation: none;
+    }
+
+    .auth__faixa * {
+        animation: none !important;
+    }
+}
+
+/* initReducedMotion() em app.js também marca o body com a preferência. */
+.reduzir-movimento .auth__faixa *,
+.reduzir-movimento .momento {
+    animation: none;
+    transition: none;
 }
