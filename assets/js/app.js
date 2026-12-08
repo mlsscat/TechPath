@@ -146,58 +146,168 @@
     }
 
     /*
-     * login.php e cadastro.php — validação client-side no padrão do FlyonUI.
+     * login.php e cadastro.php — validação controlada por JS.
      *
-     * Os formulários usam novalidate: quem bloqueia o envio é este código,
-     * repetindo a validação que o PHP também faz no servidor. A classe
-     * .validate liga a exibição das mensagens de erro/sucesso.
+     * Os formulários usam novalidate. O PHP também valida no servidor; aqui
+     * controlamos as classes .campo--erro/.campo--ok e impedimos o envio
+     * enquanto não existir processo no servidor.
+     *
+     * Até o primeiro submit nenhuma mensagem aparece. Depois disso, o estado
+     * de cada campo é atualizado enquanto a usuária digita.
      */
     function initValidacaoFlyonUI() {
         var formularios = document.querySelectorAll('form.needs-validation');
         var i;
 
+        function marcarErro(pai) {
+            pai.classList.remove('campo--ok');
+            pai.classList.add('campo--erro');
+        }
+
+        function marcarOk(pai) {
+            pai.classList.remove('campo--erro');
+            pai.classList.add('campo--ok');
+        }
+
         for (i = 0; i < formularios.length; i++) {
             (function (formulario) {
                 var senha = formulario.querySelector('#senha');
-                var confirmar = formulario.querySelector('#confirmar_senha');
-                var temConfirmacao = senha && confirmar;
+                var confirmar = formulario.querySelector('#confirmar-senha');
+                var campos = formulario.querySelectorAll('input, select, textarea');
+                var j;
 
-                function sincronizarConfirmacao() {
-                    if (!temConfirmacao) {
+                function atualizarConfirmacao() {
+                    if (!senha || !confirmar) {
                         return;
                     }
 
-                    if (confirmar.value !== senha.value) {
-                        confirmar.setCustomValidity('As senhas não coincidem.');
-                    } else {
+                    if (confirmar.value === '' || confirmar.value === senha.value) {
                         confirmar.setCustomValidity('');
+                    } else {
+                        confirmar.setCustomValidity('As senhas não coincidem.');
                     }
                 }
 
-                if (temConfirmacao) {
-                    senha.addEventListener('input', sincronizarConfirmacao);
-                    confirmar.addEventListener('input', sincronizarConfirmacao);
-                    sincronizarConfirmacao();
+                for (j = 0; j < campos.length; j++) {
+                    (function (campo) {
+                        var pai = campo.closest('.campo');
+
+                        if (!pai) {
+                            return;
+                        }
+
+                        campo.addEventListener('input', function () {
+                            var jaValidado = pai.classList.contains('campo--erro') ||
+                                pai.classList.contains('campo--ok');
+
+                            if (!jaValidado) {
+                                return;
+                            }
+
+                            if (campo.checkValidity()) {
+                                marcarOk(pai);
+                            } else {
+                                marcarErro(pai);
+                            }
+                        });
+                    })(campos[j]);
                 }
 
                 formulario.addEventListener('submit', function (evento) {
-                    sincronizarConfirmacao();
+                    var primeiroInvalido = null;
+                    var k;
+                    var campo;
+                    var pai;
 
-                    if (!formulario.checkValidity()) {
-                        evento.preventDefault();
-                        formulario.classList.add('validate');
+                    // Até existir processo no servidor, nada é enviado.
+                    evento.preventDefault();
 
-                        var primeiroInvalido = formulario.querySelector(
-                            'input:invalid, select:invalid, textarea:invalid'
-                        );
+                    atualizarConfirmacao();
 
-                        if (primeiroInvalido) {
-                            primeiroInvalido.focus();
+                    for (k = 0; k < campos.length; k++) {
+                        campo = campos[k];
+                        pai = campo.closest('.campo');
+
+                        if (!pai) {
+                            continue;
                         }
+
+                        if (campo.checkValidity()) {
+                            marcarOk(pai);
+                        } else {
+                            marcarErro(pai);
+
+                            if (primeiroInvalido === null) {
+                                primeiroInvalido = campo;
+                            }
+                        }
+                    }
+
+                    if (primeiroInvalido) {
+                        primeiroInvalido.focus();
                     }
                 });
             })(formularios[i]);
         }
+    }
+
+    /*
+     * cadastro.php — compara senha e confirmação com setCustomValidity().
+     */
+    function initConfirmacaoSenha() {
+        var senha = document.getElementById('senha');
+        var confirmar = document.getElementById('confirmar-senha');
+
+        if (!senha || !confirmar) {
+            return;
+        }
+
+        var pai = confirmar.closest('.campo');
+
+        function sincronizar() {
+            if (!pai) {
+                return;
+            }
+
+            if (confirmar.value === '') {
+                confirmar.setCustomValidity('');
+                pai.classList.remove('campo--ok');
+                return;
+            }
+
+            if (confirmar.value !== senha.value) {
+                confirmar.setCustomValidity('As senhas não coincidem.');
+                pai.classList.remove('campo--ok');
+                pai.classList.add('campo--erro');
+            } else {
+                confirmar.setCustomValidity('');
+                pai.classList.remove('campo--erro');
+                pai.classList.add('campo--ok');
+            }
+        }
+
+        senha.addEventListener('input', sincronizar);
+        confirmar.addEventListener('input', sincronizar);
+    }
+
+    /*
+     * cadastro.php — alterna os campos de senha entre bolinhas e texto.
+     */
+    function initMostrarSenhas() {
+        var caixa = document.getElementById('mostrar-senhas');
+        var senha = document.getElementById('senha');
+        var confirmar = document.getElementById('confirmar-senha');
+
+        if (!caixa || !senha || !confirmar) {
+            return;
+        }
+
+        caixa.addEventListener('change', function () {
+            var tipo = caixa.checked ? 'text' : 'password';
+
+            senha.type = tipo;
+            confirmar.type = tipo;
+        });
     }
 
     /*
@@ -214,7 +324,9 @@
     document.addEventListener('DOMContentLoaded', function () {
         initContadorIA();
         initContadorSugestoes();
+        initConfirmacaoSenha();
         initValidacaoFlyonUI();
+        initMostrarSenhas();
         initReducedMotion();
     });
 })();

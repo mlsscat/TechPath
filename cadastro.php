@@ -58,10 +58,10 @@ require __DIR__ . '/includes/header.php';
             </div>
 
             <div class="campo">
-                <label class="campo__rotulo" for="confirmar_senha">Confirmar senha *</label>
+                <label class="campo__rotulo" for="confirmar-senha">Confirmar senha *</label>
                 <input
                     class="campo__controle"
-                    id="confirmar_senha"
+                    id="confirmar-senha"
                     name="confirmar_senha"
                     type="password"
                     autocomplete="new-password"
@@ -72,10 +72,10 @@ require __DIR__ . '/includes/header.php';
                 <span class="success-message" id="confirmar-senha-ok">Ok.</span>
             </div>
 
-            <label class="campo-check" for="mostrar_senhas">
+            <label class="campo-check" for="mostrar-senhas">
                 <input
                     class="campo-check__caixa"
-                    id="mostrar_senhas"
+                    id="mostrar-senhas"
                     name="mostrar_senhas"
                     type="checkbox"
                 >
