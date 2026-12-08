@@ -201,9 +201,16 @@ a:hover {
     color: var(--cor-primaria-escura);
 }
 
-:focus-visible {
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 3px solid var(--cor-foco);
     outline-offset: 2px;
+    border-radius: var(--raio-md);
 }
 
 /* ==========================================================================
@@ -537,6 +544,22 @@ a:hover {
     flex-direction: column;
 }
 
+.menu-mobile[open] .menu-mobile__lista {
+    animation: menu-abrir 200ms ease-out;
+}
+
+@keyframes menu-abrir {
+    from {
+        opacity: 0;
+        transform: translateY(-4px);
+    }
+
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 .menu-mobile__link {
     display: flex;
     align-items: center;
@@ -641,7 +664,15 @@ a:hover {
     filter: brightness(0.84);
 }
 
-.btn--carregando,
+.btn--carregando {
+    opacity: 0.7;
+    cursor: wait;
+}
+
+.btn--carregando::after {
+    content: "…";
+}
+
 .btn[aria-busy="true"] {
     cursor: progress;
     opacity: 0.8;
@@ -972,12 +1003,24 @@ a:hover {
     border: 1px solid var(--cor-borda);
     border-radius: var(--raio-lg);
     background: var(--cor-superficie);
+    transition: box-shadow 180ms ease-out, transform 180ms ease-out;
+}
+
+/* Resposta visual, não convite ao clique: o card tem várias ações. */
+.cartao:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--sombra-2);
 }
 
 .cartao--destaque {
     border: 2px solid var(--cor-rosa);
     border-radius: var(--raio-xl);
     background: var(--cor-destaque-suave);
+    box-shadow: var(--sombra-3);
+}
+
+/* A trilha em destaque já usa sombra-3; o hover não deve reduzi-la. */
+.cartao--destaque:hover {
     box-shadow: var(--sombra-3);
 }
 
@@ -1064,7 +1107,8 @@ a:hover {
 
 /* Dispositivos de toque: sem o "salto" do hover. */
 @media (hover: none) {
-    .cartao-area:hover {
+    .cartao-area:hover,
+    .cartao:hover {
         transform: none;
     }
 }
@@ -1773,6 +1817,18 @@ a:hover {
     .cartao-area:hover {
         transform: none;
         box-shadow: var(--sombra-1);
+    }
+
+    .cartao {
+        transition: none;
+    }
+
+    .cartao:hover {
+        transform: none;
+    }
+
+    .menu-mobile[open] .menu-mobile__lista {
+        animation: none;
     }
 }
 
