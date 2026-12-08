@@ -178,36 +178,4 @@ require __DIR__ . '/../includes/header.php';
     </section>
 </div>
 
-<script>
-    (function () {
-        var formulario = document.getElementById('form-ia');
-        var botao = document.getElementById('botao-gerar');
-        var carregando = document.getElementById('ia-carregando');
-        var objetivo = document.getElementById('objetivo');
-        var contador = document.getElementById('objetivo-contador');
-
-        if (!formulario || !botao || !carregando || !objetivo || !contador) {
-            return;
-        }
-
-        function atualizarContador() {
-            contador.textContent = objetivo.value.length + '/300 caracteres';
-        }
-
-        objetivo.addEventListener('input', atualizarContador);
-        atualizarContador();
-
-        formulario.addEventListener('submit', function (evento) {
-            evento.preventDefault();
-
-            botao.textContent = 'Gerando sugestões…';
-            botao.disabled = true;
-            botao.setAttribute('aria-busy', 'true');
-            formulario.setAttribute('aria-busy', 'true');
-
-            carregando.classList.remove('oculto');
-            carregando.hidden = false;
-        });
-    })();
-</script>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
