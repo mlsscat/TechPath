@@ -146,11 +146,12 @@
     }
 
     /*
-     * login.php e cadastro.php — validação controlada por JS.
+     * Formulários .needs-validation — validação controlada por JS.
      *
      * Os formulários usam novalidate. O PHP também valida no servidor; aqui
-     * controlamos as classes .campo--erro/.campo--ok e impedimos o envio
-     * enquanto não existir processo no servidor.
+     * controlamos as classes .campo--erro/.campo--ok. Login e cadastro ainda
+     * não têm processo no servidor e ficam sempre bloqueados; as demais
+     * telas só são bloqueadas quando há campo inválido.
      *
      * Até o primeiro submit nenhuma mensagem aparece. Depois disso, o estado
      * de cada campo é atualizado enquanto a usuária digita.
@@ -169,11 +170,32 @@
             pai.classList.add('campo--ok');
         }
 
+        /*
+         * minlength/maxlength não entram em checkValidity() para valores
+         * preenchidos por script ou vindos do servidor. Conferimos o tamanho
+         * explicitamente para a mensagem aparecer também nesses casos.
+         */
+        function campoValido(campo) {
+            var valor = campo.value;
+
+            if (campo.maxLength >= 0 && valor.length > campo.maxLength) {
+                return false;
+            }
+
+            if (campo.minLength > 0 && valor !== '' && valor.length < campo.minLength) {
+                return false;
+            }
+
+            return campo.checkValidity();
+        }
+
         for (i = 0; i < formularios.length; i++) {
             (function (formulario) {
                 var senha = formulario.querySelector('#senha');
                 var confirmar = formulario.querySelector('#confirmar-senha');
                 var campos = formulario.querySelectorAll('input, select, textarea');
+                var acao = formulario.getAttribute('action') || '';
+                var bloquearEnvio = /(^|\/)(login|cadastro)\.php(\?|$)/i.test(acao);
                 var j;
 
                 function atualizarConfirmacao() {
@@ -204,7 +226,7 @@
                                 return;
                             }
 
-                            if (campo.checkValidity()) {
+                            if (campoValido(campo)) {
                                 marcarOk(pai);
                             } else {
                                 marcarErro(pai);
@@ -215,12 +237,10 @@
 
                 formulario.addEventListener('submit', function (evento) {
                     var primeiroInvalido = null;
+                    var invalido = false;
                     var k;
                     var campo;
                     var pai;
-
-                    // Até existir processo no servidor, nada é enviado.
-                    evento.preventDefault();
 
                     atualizarConfirmacao();
 
@@ -232,15 +252,21 @@
                             continue;
                         }
 
-                        if (campo.checkValidity()) {
+                        if (campoValido(campo)) {
                             marcarOk(pai);
                         } else {
+                            invalido = true;
                             marcarErro(pai);
 
                             if (primeiroInvalido === null) {
                                 primeiroInvalido = campo;
                             }
                         }
+                    }
+
+                    // Login e cadastro ainda não têm processo no servidor.
+                    if (invalido || bloquearEnvio) {
+                        evento.preventDefault();
                     }
 
                     if (primeiroInvalido) {

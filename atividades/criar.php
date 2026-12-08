@@ -90,7 +90,7 @@ require __DIR__ . '/../includes/header.php';
         <h1>Adicionar atividade</h1>
         <p class="formulario__obrigatorio">* obrigatório</p>
 
-        <form class="formulario__form" action="<?php echo e($url('atividades/criar.php')); ?>" method="post">
+        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/criar.php')); ?>" method="post" novalidate>
             <input type="hidden" name="trilha" value="<?php echo (int) $trilha_id; ?>">
 
             <div class="campo">
@@ -103,9 +103,11 @@ require __DIR__ . '/../includes/header.php';
                     minlength="3"
                     maxlength="120"
                     placeholder="Ex.: Explorar o DOM"
+                    aria-describedby="titulo-apoio titulo-erro"
                     required
                 >
-                <p class="campo__apoio">Entre 3 e 120 caracteres.</p>
+                <p class="campo__apoio" id="titulo-apoio">Entre 3 e 120 caracteres.</p>
+                <span class="error-message" id="titulo-erro">O título precisa ter entre 3 e 120 caracteres.</span>
             </div>
 
             <div class="campo">
@@ -115,13 +117,12 @@ require __DIR__ . '/../includes/header.php';
                     id="link_material"
                     name="link_material"
                     type="url"
+                    pattern="https?://.+"
                     placeholder="https://"
                     aria-describedby="link-ajuda link-erro"
                 >
                 <p class="campo__apoio" id="link-ajuda">Opcional. Comece com http:// ou https://.</p>
-                <!-- A mensagem de erro do link entra aqui, por exemplo:
-                     "Informe um link começando com http:// ou https://". -->
-                <p class="campo__erro" id="link-erro" role="alert"></p>
+                <span class="error-message" id="link-erro">Informe um link começando com http:// ou https://</span>
             </div>
 
             <div class="formulario__acoes">

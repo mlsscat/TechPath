@@ -113,7 +113,7 @@ require __DIR__ . '/../includes/header.php';
             <p>O status muda pelo controle na tela da trilha.</p>
         </div>
 
-        <form class="formulario__form" action="<?php echo e($url('atividades/editar.php')); ?>" method="post">
+        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/editar.php')); ?>" method="post" novalidate>
             <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
 
             <div class="campo">
@@ -126,9 +126,11 @@ require __DIR__ . '/../includes/header.php';
                     minlength="3"
                     maxlength="120"
                     value="<?php echo e($atividade['titulo']); ?>"
+                    aria-describedby="titulo-apoio titulo-erro"
                     required
                 >
-                <p class="campo__apoio">Entre 3 e 120 caracteres.</p>
+                <p class="campo__apoio" id="titulo-apoio">Entre 3 e 120 caracteres.</p>
+                <span class="error-message" id="titulo-erro">O título precisa ter entre 3 e 120 caracteres.</span>
             </div>
 
             <div class="campo">
@@ -138,10 +140,12 @@ require __DIR__ . '/../includes/header.php';
                     id="link_material"
                     name="link_material"
                     type="url"
+                    pattern="https?://.+"
                     value="<?php echo e($atividade['link_material']); ?>"
-                    aria-describedby="link-ajuda"
+                    aria-describedby="link-ajuda link-erro"
                 >
                 <p class="campo__apoio" id="link-ajuda">Opcional. Comece com http:// ou https://.</p>
+                <span class="error-message" id="link-erro">Informe um link começando com http:// ou https://</span>
             </div>
 
             <div class="formulario__acoes">

@@ -46,7 +46,7 @@ require __DIR__ . '/../includes/header.php';
             <p class="formulario-trilha__obrigatorio">* obrigatório</p>
         </header>
 
-        <form class="formulario" action="editar.php" method="post" aria-labelledby="titulo-pagina">
+        <form class="formulario needs-validation" action="editar.php" method="post" aria-labelledby="titulo-pagina" novalidate>
             <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
 
             <div class="campo">
@@ -60,10 +60,11 @@ require __DIR__ . '/../includes/header.php';
                     minlength="3"
                     maxlength="100"
                     autocomplete="off"
-                    aria-describedby="titulo-apoio"
+                    aria-describedby="titulo-apoio titulo-erro"
                     required
                 >
                 <p class="campo__apoio" id="titulo-apoio">Entre 3 e 100 caracteres.</p>
+                <span class="error-message" id="titulo-erro">O título precisa ter entre 3 e 100 caracteres.</span>
             </div>
 
             <div class="campo">
@@ -74,15 +75,16 @@ require __DIR__ . '/../includes/header.php';
                     name="descricao"
                     rows="4"
                     maxlength="500"
-                    aria-describedby="descricao-apoio"
+                    aria-describedby="descricao-apoio descricao-erro"
                 ><?php echo e($trilha['descricao']); ?></textarea>
                 <p class="campo__apoio" id="descricao-apoio">Opcional. Até 500 caracteres.</p>
+                <span class="error-message" id="descricao-erro">Máximo de 500 caracteres.</span>
             </div>
 
             <div class="campo">
                 <label class="campo__rotulo" for="area">Área</label>
                 <select class="campo__controle" id="area" name="area" aria-describedby="area-apoio">
-                    <option value="">Sem área definida</option>
+                    <option value="" <?php echo $trilha['area'] === '' ? 'selected' : ''; ?>>Sem área</option>
                     <?php foreach ($areas as $valor => $rotulo): ?>
                         <option
                             value="<?php echo e($valor); ?>"
