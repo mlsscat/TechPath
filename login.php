@@ -16,7 +16,7 @@ require __DIR__ . '/includes/header.php';
 
             <!-- Espaço reservado para o alerta de erro (ex.: "E-mail ou senha incorretos."). -->
 
-            <form class="auth__form" action="login.php" method="post">
+            <form class="auth__form needs-validation" action="login.php" method="post" novalidate>
                 <div class="campo">
                     <label class="campo__rotulo" for="email">E-mail</label>
                     <input
@@ -25,8 +25,11 @@ require __DIR__ . '/includes/header.php';
                         name="email"
                         type="email"
                         autocomplete="username"
+                        aria-describedby="email-erro email-ok"
                         required
                     >
+                    <span class="error-message" id="email-erro">Informe um e-mail válido.</span>
+                    <span class="success-message" id="email-ok">Ok.</span>
                 </div>
 
                 <div class="campo">
@@ -37,8 +40,11 @@ require __DIR__ . '/includes/header.php';
                         name="senha"
                         type="password"
                         autocomplete="current-password"
+                        aria-describedby="senha-erro senha-ok"
                         required
                     >
+                    <span class="error-message" id="senha-erro">Informe sua senha.</span>
+                    <span class="success-message" id="senha-ok">Ok.</span>
                 </div>
 
                 <button class="btn btn--primario auth__botao" type="submit">Entrar</button>

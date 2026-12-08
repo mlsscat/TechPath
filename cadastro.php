@@ -9,7 +9,7 @@ require __DIR__ . '/includes/header.php';
         <h1 id="titulo-cadastro">Criar conta</h1>
         <p class="auth__obrigatorio">* obrigatório</p>
 
-        <form class="auth__form" action="cadastro.php" method="post">
+        <form class="auth__form needs-validation" action="cadastro.php" method="post" novalidate>
             <div class="campo">
                 <label class="campo__rotulo" for="nome">Nome *</label>
                 <input
@@ -18,8 +18,11 @@ require __DIR__ . '/includes/header.php';
                     name="nome"
                     type="text"
                     autocomplete="name"
+                    aria-describedby="nome-erro nome-ok"
                     required
                 >
+                <span class="error-message" id="nome-erro">Informe seu nome.</span>
+                <span class="success-message" id="nome-ok">Ok.</span>
             </div>
 
             <div class="campo">
@@ -30,8 +33,11 @@ require __DIR__ . '/includes/header.php';
                     name="email"
                     type="email"
                     autocomplete="email"
+                    aria-describedby="email-erro email-ok"
                     required
                 >
+                <span class="error-message" id="email-erro">Informe um e-mail válido.</span>
+                <span class="success-message" id="email-ok">Ok.</span>
             </div>
 
             <div class="campo">
@@ -42,10 +48,13 @@ require __DIR__ . '/includes/header.php';
                     name="senha"
                     type="password"
                     autocomplete="new-password"
-                    aria-describedby="senha-apoio"
+                    minlength="8"
+                    aria-describedby="senha-apoio senha-erro senha-ok"
                     required
                 >
                 <p class="campo__apoio" id="senha-apoio">Mínimo de 8 caracteres.</p>
+                <span class="error-message" id="senha-erro">A senha precisa ter pelo menos 8 caracteres.</span>
+                <span class="success-message" id="senha-ok">Ok.</span>
             </div>
 
             <div class="campo">
@@ -56,8 +65,11 @@ require __DIR__ . '/includes/header.php';
                     name="confirmar_senha"
                     type="password"
                     autocomplete="new-password"
+                    aria-describedby="confirmar-senha-erro confirmar-senha-ok"
                     required
                 >
+                <span class="error-message" id="confirmar-senha-erro">As senhas não coincidem.</span>
+                <span class="success-message" id="confirmar-senha-ok">Ok.</span>
             </div>
 
             <label class="campo-check" for="mostrar_senhas">

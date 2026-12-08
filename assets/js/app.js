@@ -146,6 +146,61 @@
     }
 
     /*
+     * login.php e cadastro.php — validação client-side no padrão do FlyonUI.
+     *
+     * Os formulários usam novalidate: quem bloqueia o envio é este código,
+     * repetindo a validação que o PHP também faz no servidor. A classe
+     * .validate liga a exibição das mensagens de erro/sucesso.
+     */
+    function initValidacaoFlyonUI() {
+        var formularios = document.querySelectorAll('form.needs-validation');
+        var i;
+
+        for (i = 0; i < formularios.length; i++) {
+            (function (formulario) {
+                var senha = formulario.querySelector('#senha');
+                var confirmar = formulario.querySelector('#confirmar_senha');
+                var temConfirmacao = senha && confirmar;
+
+                function sincronizarConfirmacao() {
+                    if (!temConfirmacao) {
+                        return;
+                    }
+
+                    if (confirmar.value !== senha.value) {
+                        confirmar.setCustomValidity('As senhas não coincidem.');
+                    } else {
+                        confirmar.setCustomValidity('');
+                    }
+                }
+
+                if (temConfirmacao) {
+                    senha.addEventListener('input', sincronizarConfirmacao);
+                    confirmar.addEventListener('input', sincronizarConfirmacao);
+                    sincronizarConfirmacao();
+                }
+
+                formulario.addEventListener('submit', function (evento) {
+                    sincronizarConfirmacao();
+
+                    if (!formulario.checkValidity()) {
+                        evento.preventDefault();
+                        formulario.classList.add('validate');
+
+                        var primeiroInvalido = formulario.querySelector(
+                            'input:invalid, select:invalid, textarea:invalid'
+                        );
+
+                        if (primeiroInvalido) {
+                            primeiroInvalido.focus();
+                        }
+                    }
+                });
+            })(formularios[i]);
+        }
+    }
+
+    /*
      * Respeita a preferência de movimento reduzido do sistema.
      */
     function initReducedMotion() {
@@ -159,6 +214,7 @@
     document.addEventListener('DOMContentLoaded', function () {
         initContadorIA();
         initContadorSugestoes();
+        initValidacaoFlyonUI();
         initReducedMotion();
     });
 })();
