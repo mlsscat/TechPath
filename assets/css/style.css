@@ -1051,6 +1051,24 @@ a:hover {
     font-size: 0.875rem;
 }
 
+/* Cards de área — microanimação no hover (areas/index.php) */
+.cartao-area {
+    transition: transform 180ms ease-out, box-shadow 180ms ease-out;
+    will-change: transform;
+}
+
+.cartao-area:hover {
+    transform: translateY(-2px) scale(1.02);
+    box-shadow: var(--sombra-2);
+}
+
+/* Dispositivos de toque: sem o "salto" do hover. */
+@media (hover: none) {
+    .cartao-area:hover {
+        transform: none;
+    }
+}
+
 /* Cabeçalho e abas da lista de trilhas — T6 */
 .trilhas__cabecalho {
     display: flex;
@@ -1746,6 +1764,15 @@ a:hover {
 
     .auth__faixa * {
         animation: none !important;
+    }
+
+    .cartao-area {
+        transition: none;
+    }
+
+    .cartao-area:hover {
+        transform: none;
+        box-shadow: var(--sombra-1);
     }
 }
 
