@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../includes/auth.php';
+exigir_login();
+
 /*
  * T3 — Áreas (DESIGN.md §7.3/§7.5, NAVEGACAO.md §4).
  *

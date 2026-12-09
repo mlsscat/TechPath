@@ -483,6 +483,20 @@ summary:focus-visible,
     font-weight: 400;
 }
 
+.menu__form {
+    display: inline;
+    margin: 0;
+}
+
+.menu__form .menu__link {
+    padding-block: 0;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    appearance: none;
+    cursor: pointer;
+}
+
 /* Navegação principal — celular (<details> nativo) */
 .menu-mobile {
     position: relative;
@@ -586,6 +600,20 @@ summary:focus-visible,
 .menu-mobile__link--sair {
     color: var(--cor-texto-suave);
     font-weight: 400;
+}
+
+.menu-mobile__lista .menu__form {
+    display: block;
+}
+
+.menu-mobile__lista .menu__form .menu-mobile__link {
+    width: 100%;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    appearance: none;
+    text-align: left;
+    cursor: pointer;
 }
 
 /* Botões — DESIGN.md §7.1 */

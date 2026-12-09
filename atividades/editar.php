@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../includes/auth.php';
+exigir_login();
+
 /*
  * T12 — Editar atividade (DESIGN.md §7.1/§7.2, NAVEGACAO.md §4).
  *

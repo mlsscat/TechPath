@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../includes/auth.php';
+exigir_login();
+
 /*
  * T10 — Personalizar modelo (DESIGN.md §7.1/§7.2/§7.6, NAVEGACAO.md §4).
  *

@@ -1,6 +1,16 @@
 <?php
 declare(strict_types=1);
 
+require_once __DIR__ . '/auth.php';
+iniciar_sessao();
+
+$usuaria = usuaria_atual();
+$logada = $usuaria !== null;
+$nome_menu = $logada ? trim((string) $usuaria['nome']) : '';
+if ($nome_menu === '') {
+    $nome_menu = 'Minha conta';
+}
+
 /*
  * Cabeçalho compartilhado do TechPath.
  *
@@ -13,8 +23,7 @@ declare(strict_types=1);
  * fechar sem JavaScript, conforme NAVEGACAO.md §6.4.
  *
  * Este arquivo abre o <main id="conteudo"> e o footer.php o fecha.
- * O link "Sair" é um link nesta base visual; na Fase 1.5 ele passa a
- * ser um POST.
+ * O "Sair" é enviado por POST para logout.php.
  */
 
 $titulo = isset($titulo_pagina) ? trim((string) $titulo_pagina) : '';
@@ -107,19 +116,30 @@ $links_navegacao = [
 
             <nav class="cabecalho__nav" aria-label="Navegação principal">
                 <ul class="menu">
-                    <?php foreach ($links_navegacao as $chave => $link): ?>
-                        <?php $ativo = $pagina_ativa === $chave; ?>
+                    <?php if ($logada): ?>
+                        <?php foreach ($links_navegacao as $chave => $link): ?>
+                            <?php $ativo = $pagina_ativa === $chave; ?>
+                            <li>
+                                <a
+                                    class="menu__link<?php echo $ativo ? ' menu__link--ativo' : ''; ?>"
+                                    href="<?php echo $escapar($url($link['caminho'])); ?>"
+                                    <?php echo $ativo ? 'aria-current="page"' : ''; ?>
+                                ><?php echo $escapar($link['rotulo']); ?></a>
+                            </li>
+                        <?php endforeach; ?>
                         <li>
-                            <a
-                                class="menu__link<?php echo $ativo ? ' menu__link--ativo' : ''; ?>"
-                                href="<?php echo $escapar($url($link['caminho'])); ?>"
-                                <?php echo $ativo ? 'aria-current="page"' : ''; ?>
-                            ><?php echo $escapar($link['rotulo']); ?></a>
+                            <a class="menu__link" href="<?php echo $escapar($url('painel.php')); ?>"><?php echo $escapar($nome_menu); ?></a>
                         </li>
-                    <?php endforeach; ?>
-                    <li>
-                        <a class="menu__link menu__link--sair" href="<?php echo $escapar($url('logout.php')); ?>">Sair</a>
-                    </li>
+                        <li>
+                            <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">
+                                <button class="menu__link menu__link--sair" type="submit">Sair</button>
+                            </form>
+                        </li>
+                    <?php else: ?>
+                        <li>
+                            <a class="menu__link" href="<?php echo $escapar($url('login.php')); ?>">Entrar</a>
+                        </li>
+                    <?php endif; ?>
                 </ul>
             </nav>
 
@@ -130,19 +150,30 @@ $links_navegacao = [
 
                 <nav class="menu-mobile__painel dropdown-menu" aria-label="Navegação principal">
                     <ul class="menu-mobile__lista">
-                        <?php foreach ($links_navegacao as $chave => $link): ?>
-                            <?php $ativo = $pagina_ativa === $chave; ?>
+                        <?php if ($logada): ?>
+                            <?php foreach ($links_navegacao as $chave => $link): ?>
+                                <?php $ativo = $pagina_ativa === $chave; ?>
+                                <li>
+                                    <a
+                                        class="menu-mobile__link dropdown-item<?php echo $ativo ? ' menu-mobile__link--ativo' : ''; ?>"
+                                        href="<?php echo $escapar($url($link['caminho'])); ?>"
+                                        <?php echo $ativo ? 'aria-current="page"' : ''; ?>
+                                    ><?php echo $escapar($link['rotulo']); ?></a>
+                                </li>
+                            <?php endforeach; ?>
                             <li>
-                                <a
-                                    class="menu-mobile__link dropdown-item<?php echo $ativo ? ' menu-mobile__link--ativo' : ''; ?>"
-                                    href="<?php echo $escapar($url($link['caminho'])); ?>"
-                                    <?php echo $ativo ? 'aria-current="page"' : ''; ?>
-                                ><?php echo $escapar($link['rotulo']); ?></a>
+                                <a class="menu-mobile__link dropdown-item" href="<?php echo $escapar($url('painel.php')); ?>"><?php echo $escapar($nome_menu); ?></a>
                             </li>
-                        <?php endforeach; ?>
-                        <li>
-                            <a class="menu-mobile__link menu-mobile__link--sair dropdown-item" href="<?php echo $escapar($url('logout.php')); ?>">Sair</a>
-                        </li>
+                            <li>
+                                <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">
+                                    <button class="menu-mobile__link menu-mobile__link--sair dropdown-item" type="submit">Sair</button>
+                                </form>
+                            </li>
+                        <?php else: ?>
+                            <li>
+                                <a class="menu-mobile__link dropdown-item" href="<?php echo $escapar($url('login.php')); ?>">Entrar</a>
+                            </li>
+                        <?php endif; ?>
                     </ul>
                 </nav>
             </details>

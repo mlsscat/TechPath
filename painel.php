@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/includes/auth.php';
+exigir_login();
+
 /*
  * T5 — Painel (DESIGN.md §7.4/§7.11, NAVEGACAO.md §4).
  *

@@ -1,7 +1,17 @@
 <?php
-echo "OIII, Meu ambiente PHP está funcionando!
+declare(strict_types=1);
 
-Meu repositorio no GitHub é: https://github.com/mlsscat";
+/*
+ * Entrada do projeto: manda a usuária logada para o painel e a visitante
+ * para o login. A decisão fica centralizada em includes/auth.php.
+ */
 
+require __DIR__ . '/includes/auth.php';
 
-?>
+if (usuaria_logada()) {
+    header('Location: painel.php');
+} else {
+    header('Location: login.php');
+}
+
+exit;

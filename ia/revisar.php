@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../includes/auth.php';
+exigir_login();
+
 /*
  * T14 — Revisar sugestões (DESIGN.md §7.15/§7.16, NAVEGACAO.md §4).
  *

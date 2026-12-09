@@ -1,6 +1,9 @@
 <?php
 declare(strict_types=1);
 
+require __DIR__ . '/../includes/auth.php';
+exigir_login();
+
 /*
  * T11 — Criar atividade (DESIGN.md §7.1/§7.2, NAVEGACAO.md §4).
  *
