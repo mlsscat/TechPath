@@ -64,6 +64,9 @@ O pastel é sempre **fundo ou detalhe**, nunca cor de texto. Textos e ícones
 informativos usam os neutros escuros ou as versões escuras das cores
 semânticas.
 
+**Banco de dados oficial do projeto:** `techpath`. Usuário de aplicação:
+`techpath` (não `root`). Credenciais no `.env`, nunca no código.
+
 ### 3.2 Tokens
 
 ```css
@@ -377,6 +380,9 @@ No desktop, links em linha no header. Item ativo recebe
 - Estados: `hover` (escurece 8%), `active` (escurece 12%), `focus-visible`
   (anel de 3px), `disabled` (opacidade 55%, cursor `not-allowed`),
   `carregando` (texto "Salvando…" + `aria-busy`).
+- Classe `.btn--carregando`: `opacity` 0.7, `cursor: wait`, `::after` com
+  `content: '…'`. Usada na Fase 1 do `PLANO.md` durante o processamento do
+  login/cadastro.
 - Nunca botão só com ícone sem `aria-label` e texto acessível.
 
 ```text
@@ -399,6 +405,10 @@ Mensagem de erro              ← 0,875rem, vermelho, com ícone
 - Rótulo **acima** do campo, sempre visível (nunca só placeholder).
 - Campo obrigatório marcado com `*` e explicação no topo: "* obrigatório".
 - Erro: borda erro + mensagem com `id` ligado por `aria-describedby`.
+- Validação controlada por JS: `.campo--erro` mostra `.error-message` (cor
+  `--cor-erro`) e borda de erro; `.campo--ok` mostra `.success-message` (cor
+  `--cor-sucesso`) e borda de sucesso. Nunca os dois juntos. O JS só adiciona
+  a classe depois do primeiro submit ou de a usuária corrigir o campo.
 - Foco: borda primária + anel suave de 3px.
 - Textarea: mínimo 4 linhas, redimensionável na vertical.
 - Select nativo estilizado apenas em cores/borda (sem recriar o componente).
@@ -411,6 +421,11 @@ Mensagem de erro              ← 0,875rem, vermelho, com ícone
 - Estrutura: título → metadados (área, contagem) → progresso → ações.
 - Cartão inteiro clicável só quando houver **uma** ação; caso contrário,
   apenas o título é link.
+- Cards de área (`.cartao-area`) têm hover com `translateY(-2px) scale(1.02)`
+  e sombra `--sombra-2`.
+- Cards de trilha (`.cartao`) têm hover apenas com `translateY(-2px)`, sem
+  `scale`, porque têm múltiplas ações (Abrir/Editar/Excluir). Em
+  `@media (hover: none)`, o `transform` é desligado.
 
 ### 7.4 Barra de progresso
 
@@ -718,6 +733,10 @@ oculta no desktop. `aria-hidden="true"` (decorativa).
 10. Tabelas (se surgirem) com `<th scope>`; no MVP preferir cartões.
 11. Lavanda/roxo nunca é o único sinal de "conteúdo gerado por IA":
     sempre acompanhado do badge textual "Sugestão IA" ou "IA".
+12. `:focus-visible` aplicado globalmente a `a`, `button`, `input`, `select`,
+    `textarea`, `summary` e `[tabindex]:not([tabindex='-1'])`, com `outline`
+    de 3px `solid var(--cor-foco)`, offset de 2px e `border-radius:
+    var(--raio-md)`. Mantido mesmo em `prefers-reduced-motion`.
 
 ### 9.1 Acessibilidade da IA
 
