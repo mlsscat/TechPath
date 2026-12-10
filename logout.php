@@ -15,6 +15,11 @@ if (!isset($_SERVER['REQUEST_METHOD']) || $_SERVER['REQUEST_METHOD'] !== 'POST')
     exit;
 }
 
+if (!csrf_validar()) {
+    header('Location: login.php');
+    exit;
+}
+
 $_SESSION = [];
 
 if (ini_get('session.use_cookies')) {

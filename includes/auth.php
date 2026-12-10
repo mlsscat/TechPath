@@ -34,6 +34,43 @@ function iniciar_sessao(): void
 }
 
 /**
+ * Retorna o token CSRF da sessão, gerando um novo quando ainda não existir.
+ */
+function csrf_token(): string
+{
+    if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+/**
+ * Monta o campo oculto com o token CSRF para os formulários POST.
+ */
+function csrf_campo(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' .
+        htmlspecialchars(csrf_token(), ENT_QUOTES, 'UTF-8') . '">';
+}
+
+/**
+ * Confere se o token enviado pelo formulário POST é o da sessão.
+ */
+function csrf_validar(): bool
+{
+    if (!isset($_POST['csrf_token']) || !is_string($_POST['csrf_token'])) {
+        return false;
+    }
+
+    if (!isset($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
+        return false;
+    }
+
+    return hash_equals($_SESSION['csrf_token'], $_POST['csrf_token']);
+}
+
+/**
  * Informa se existe uma usuária autenticada na sessão.
  */
 function usuaria_logada(): bool

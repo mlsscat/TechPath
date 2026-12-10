@@ -132,6 +132,7 @@ $links_navegacao = [
                         </li>
                         <li>
                             <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">
+                                <?php echo csrf_campo(); ?>
                                 <button class="menu__link menu__link--sair" type="submit">Sair</button>
                             </form>
                         </li>
@@ -166,6 +167,7 @@ $links_navegacao = [
                             </li>
                             <li>
                                 <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">
+                                    <?php echo csrf_campo(); ?>
                                     <button class="menu-mobile__link menu-mobile__link--sair dropdown-item" type="submit">Sair</button>
                                 </form>
                             </li>

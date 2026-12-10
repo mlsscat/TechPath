@@ -10,41 +10,48 @@ $email = '';
 $erro_login = '';
 
 if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
-    $email = isset($_POST['email']) ? trim((string) $_POST['email']) : '';
-    $senha = isset($_POST['senha']) ? trim((string) $_POST['senha']) : '';
+    if (!csrf_validar()) {
+        $erros['csrf'] = 'Sessão expirada. Tente novamente.';
+    } else {
+        $email = isset($_POST['email']) ? trim((string) $_POST['email']) : '';
+        $senha = isset($_POST['senha']) ? trim((string) $_POST['senha']) : '';
 
-    if ($email === '') {
-        $erros['email'] = 'Informe um e-mail válido.';
-    } elseif (mb_strlen($email, 'UTF-8') > 255) {
-        $erros['email'] = 'O e-mail deve ter no máximo 255 caracteres.';
-    } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-        $erros['email'] = 'Informe um e-mail válido.';
-    }
+        if ($email === '') {
+            $erros['email'] = 'Informe um e-mail válido.';
+        } elseif (mb_strlen($email, 'UTF-8') > 255) {
+            $erros['email'] = 'O e-mail deve ter no máximo 255 caracteres.';
+        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+            $erros['email'] = 'Informe um e-mail válido.';
+        }
 
-    if ($senha === '') {
-        $erros['senha'] = 'Informe sua senha.';
-    }
+        if ($senha === '') {
+            $erros['senha'] = 'Informe sua senha.';
+        }
 
-    if (count($erros) === 0) {
-        $consulta = $pdo->prepare(
-            'SELECT id, nome, email, senha_hash FROM users ' .
-            'WHERE email = :email LIMIT 1'
-        );
-        $consulta->execute([':email' => $email]);
+        if (count($erros) === 0) {
+            $consulta = $pdo->prepare(
+                'SELECT id, nome, email, senha_hash FROM users ' .
+                'WHERE email = :email LIMIT 1'
+            );
+            $consulta->execute([':email' => $email]);
 
-        $usuario = $consulta->fetch();
+            $usuario = $consulta->fetch();
 
-        if ($usuario === false || !password_verify($senha, (string) $usuario['senha_hash'])) {
-            $erro_login = 'E-mail ou senha incorretos.';
-        } else {
-            session_regenerate_id(true);
+            if ($usuario === false || !password_verify($senha, (string) $usuario['senha_hash'])) {
+                $erro_login = 'E-mail ou senha incorretos.';
+            } else {
+                session_regenerate_id(true);
 
-            $_SESSION['user_id'] = (int) $usuario['id'];
-            $_SESSION['nome'] = (string) $usuario['nome'];
-            $_SESSION['email'] = (string) $usuario['email'];
+                unset($_SESSION['csrf_token']);
+                csrf_token();
 
-            header('Location: painel.php');
-            exit;
+                $_SESSION['user_id'] = (int) $usuario['id'];
+                $_SESSION['nome'] = (string) $usuario['nome'];
+                $_SESSION['email'] = (string) $usuario['email'];
+
+                header('Location: painel.php');
+                exit;
+            }
         }
     }
 }
@@ -73,13 +80,15 @@ unset($_SESSION['flash']);
                 </div>
             <?php endif; ?>
 
-            <?php if ($erro_login !== ''): ?>
+            <?php if ($erro_login !== '' || isset($erros['csrf'])): ?>
                 <div class="alerta alerta--erro auth__alerta" role="alert">
-                    <?php echo $escapar($erro_login); ?>
+                    <?php echo $escapar($erro_login !== '' ? $erro_login : $erros['csrf']); ?>
                 </div>
             <?php endif; ?>
 
             <form class="auth__form needs-validation" action="login.php" method="post" novalidate>
+                <?php echo csrf_campo(); ?>
+
                 <div class="campo<?php echo isset($erros['email']) ? ' campo--erro' : ''; ?>">
                     <label class="campo__rotulo" for="email">E-mail</label>
                     <input
