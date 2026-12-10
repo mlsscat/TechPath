@@ -3,6 +3,11 @@ declare(strict_types=1);
 
 $titulo_pagina = 'Entrar';
 require __DIR__ . '/includes/header.php';
+
+$flash = isset($_SESSION['flash']) && is_string($_SESSION['flash'])
+    ? trim((string) $_SESSION['flash'])
+    : '';
+unset($_SESSION['flash']);
 ?>
 <section class="auth" aria-labelledby="titulo-login">
     <div class="auth__conteudo">
@@ -14,9 +19,13 @@ require __DIR__ . '/includes/header.php';
             <h1 id="titulo-login">Entrar</h1>
             <p class="auth__subtitulo">Entre para continuar</p>
 
-            <!-- Espaço reservado para o alerta de erro (ex.: "E-mail ou senha incorretos."). -->
+            <?php if ($flash !== ''): ?>
+                <div class="alerta alerta--sucesso auth__alerta" role="status">
+                    <?php echo $escapar($flash); ?>
+                </div>
+            <?php endif; ?>
 
-            <form class="auth__form needs-validation" action="login.php" method="post" novalidate>
+            <form class="auth__form needs-validation" action="login.php" method="post" data-sem-post="true" novalidate>
                 <div class="campo">
                     <label class="campo__rotulo" for="email">E-mail</label>
                     <input

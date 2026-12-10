@@ -49,7 +49,7 @@ require __DIR__ . '/../includes/header.php';
             <p class="formulario-trilha__obrigatorio">* obrigatório</p>
         </header>
 
-        <form class="formulario needs-validation" action="editar.php" method="post" aria-labelledby="titulo-pagina" novalidate>
+        <form class="formulario needs-validation" action="editar.php" method="post" data-sem-post="true" aria-labelledby="titulo-pagina" novalidate>
             <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
 
             <div class="campo">

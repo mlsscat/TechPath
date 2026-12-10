@@ -396,6 +396,10 @@ summary:focus-visible,
     line-height: 1.5;
 }
 
+.auth__alerta {
+    margin-top: var(--esp-4);
+}
+
 .auth__form {
     display: flex;
     flex-direction: column;

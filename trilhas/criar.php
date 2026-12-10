@@ -42,7 +42,7 @@ require __DIR__ . '/../includes/header.php';
             <p class="formulario-trilha__obrigatorio">* obrigatório</p>
         </header>
 
-        <form class="formulario needs-validation" action="criar.php" method="post" aria-labelledby="titulo-pagina" novalidate>
+        <form class="formulario needs-validation" action="criar.php" method="post" data-sem-post="true" aria-labelledby="titulo-pagina" novalidate>
             <div class="campo">
                 <label class="campo__rotulo" for="titulo">Título *</label>
                 <input

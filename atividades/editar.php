@@ -116,7 +116,7 @@ require __DIR__ . '/../includes/header.php';
             <p>O status muda pelo controle na tela da trilha.</p>
         </div>
 
-        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/editar.php')); ?>" method="post" novalidate>
+        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/editar.php')); ?>" method="post" data-sem-post="true" novalidate>
             <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
 
             <div class="campo">

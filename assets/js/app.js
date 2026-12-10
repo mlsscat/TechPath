@@ -256,9 +256,9 @@
      * Formulários .needs-validation — validação controlada por JS.
      *
      * Os formulários usam novalidate. O PHP também valida no servidor; aqui
-     * controlamos as classes .campo--erro/.campo--ok. Login e cadastro ainda
-     * não têm processo no servidor e ficam sempre bloqueados; as demais
-     * telas só são bloqueadas quando há campo inválido.
+     * controlamos as classes .campo--erro/.campo--ok. O envio só é bloqueado
+     * quando há campo inválido ou quando o formulário tem
+     * data-sem-post="true" (telas que ainda não têm processo no servidor).
      *
      * Até o primeiro submit nenhuma mensagem aparece. Depois disso, o estado
      * de cada campo é atualizado enquanto a usuária digita.
@@ -301,8 +301,7 @@
                 var senha = formulario.querySelector('#senha');
                 var confirmar = formulario.querySelector('#confirmar-senha');
                 var campos = formulario.querySelectorAll('input, select, textarea');
-                var acao = formulario.getAttribute('action') || '';
-                var bloquearEnvio = /(^|\/)(login|cadastro)\.php(\?|$)/i.test(acao);
+                var bloquearEnvio = formulario.getAttribute('data-sem-post') === 'true';
                 var j;
 
                 function atualizarConfirmacao() {
@@ -371,8 +370,8 @@
                         }
                     }
 
-                    // Login e cadastro ainda não têm processo no servidor.
-                    if (invalido || bloquearEnvio) {
+                    // Só bloqueia o POST quando há erro ou a tela não tem back-end.
+                    if (invalido || !formulario.checkValidity() || bloquearEnvio) {
                         evento.preventDefault();
                     }
 

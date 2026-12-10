@@ -93,7 +93,7 @@ require __DIR__ . '/../includes/header.php';
         <h1>Adicionar atividade</h1>
         <p class="formulario__obrigatorio">* obrigatório</p>
 
-        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/criar.php')); ?>" method="post" novalidate>
+        <form class="formulario__form needs-validation" action="<?php echo e($url('atividades/criar.php')); ?>" method="post" data-sem-post="true" novalidate>
             <input type="hidden" name="trilha" value="<?php echo (int) $trilha_id; ?>">
 
             <div class="campo">
