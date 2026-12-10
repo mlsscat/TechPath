@@ -128,7 +128,7 @@ $links_navegacao = [
                             </li>
                         <?php endforeach; ?>
                         <li>
-                            <a class="menu__link" href="<?php echo $escapar($url('painel.php')); ?>"><?php echo $escapar($nome_menu); ?></a>
+                            <span class="usuario-nome"><?php echo $escapar($nome_menu); ?></span>
                         </li>
                         <li>
                             <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">
@@ -163,7 +163,7 @@ $links_navegacao = [
                                 </li>
                             <?php endforeach; ?>
                             <li>
-                                <a class="menu-mobile__link dropdown-item" href="<?php echo $escapar($url('painel.php')); ?>"><?php echo $escapar($nome_menu); ?></a>
+                                <span class="usuario-nome"><?php echo $escapar($nome_menu); ?></span>
                             </li>
                             <li>
                                 <form class="menu__form" action="<?php echo $escapar($url('logout.php')); ?>" method="post">

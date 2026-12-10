@@ -19,7 +19,7 @@ if (!function_exists('e')) {
     }
 }
 
-$nome = 'Marina';
+$nome = isset($_SESSION['nome']) ? trim((string) $_SESSION['nome']) : '';
 
 $trilhas = [
     [
