@@ -4,12 +4,13 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
+require __DIR__ . '/../includes/db.php';
+
 /*
  * T3 — Áreas (DESIGN.md §7.3/§7.5, NAVEGACAO.md §4).
  *
- * Catálogo visual com dados de exemplo fixos. A ligação com o banco entra
- * na Fase 2 do PLANO.md; até lá, esta página serve para validar a grade,
- * os badges pastel e a responsividade.
+ * Catálogo de áreas lido do banco, com badges pastel em rotação e
+ * estado vazio quando ainda não há registros.
  */
 
 if (!function_exists('e')) {
@@ -19,51 +20,28 @@ if (!function_exists('e')) {
     }
 }
 
-$areas = [
-    [
-        'id' => 'frontend',
-        'nome' => 'Frontend',
-        'pastel' => 'rosa',
-        'descricao' => 'Crie as telas e interações que as pessoas veem e usam na web.',
-    ],
-    [
-        'id' => 'backend',
-        'nome' => 'Backend',
-        'pastel' => 'ceu',
-        'descricao' => 'Construa a lógica, as APIs e as regras que fazem os sistemas funcionarem.',
-    ],
-    [
-        'id' => 'dados',
-        'nome' => 'Dados',
-        'pastel' => 'manteiga',
-        'descricao' => 'Organize, analise e transforme informações em decisões.',
-    ],
-    [
-        'id' => 'ux-ui',
-        'nome' => 'UX/UI Design',
-        'pastel' => 'menta',
-        'descricao' => 'Entenda as pessoas e desenhe experiências claras e acessíveis.',
-    ],
-    [
-        'id' => 'seguranca',
-        'nome' => 'Segurança',
-        'pastel' => 'pessego',
-        'descricao' => 'Proteja sistemas, redes e dados contra ameaças digitais.',
-    ],
-    [
-        'id' => 'mobile',
-        'nome' => 'Mobile',
-        'pastel' => 'rosa',
-        'descricao' => 'Desenvolva aplicativos para Android e iOS com foco em uso real.',
-    ],
-];
+$erro_areas = '';
+$areas = [];
+
+try {
+    $consulta = $pdo->prepare(
+        'SELECT id, nome, slug, descricao FROM areas ORDER BY nome'
+    );
+    $consulta->execute();
+    $areas = $consulta->fetchAll();
+} catch (PDOException $erro) {
+    error_log('Falha ao carregar áreas: ' . $erro->getMessage());
+    $erro_areas = 'Não foi possível carregar as áreas. Tente novamente.';
+}
+
+$pastels = ['rosa', 'ceu', 'manteiga', 'menta', 'pessego'];
 
 $titulo_pagina = 'Áreas';
 $pagina_ativa = 'areas';
 require __DIR__ . '/../includes/header.php';
 ?>
 <style>
-    /* Estilos locais desta tela (dados de exemplo), conforme DESIGN.md §7.3/§7.5. */
+    /* Estilos locais desta tela, conforme DESIGN.md §7.3/§7.5/§7.7. */
     .areas-cabecalho {
         display: flex;
         flex-wrap: wrap;
@@ -143,6 +121,23 @@ require __DIR__ . '/../includes/header.php';
         margin-top: var(--esp-2);
     }
 
+    .estado-vazio {
+        max-width: 360px;
+        margin: 0 auto;
+        padding: var(--esp-7);
+        text-align: center;
+    }
+
+    .estado-vazio__titulo {
+        font-size: 1.25rem;
+        font-weight: 700;
+    }
+
+    .estado-vazio__texto {
+        margin-top: var(--esp-2);
+        color: var(--cor-texto-suave);
+    }
+
 </style>
 
 <div class="container">
@@ -155,16 +150,28 @@ require __DIR__ . '/../includes/header.php';
             <a class="btn btn--secundario areas-cabecalho__acao" href="<?php echo e($url('trilhas/index.php')); ?>">Minhas trilhas</a>
         </div>
 
-        <div class="grid">
-            <?php foreach ($areas as $area): ?>
-                <article class="cartao-area">
-                    <span class="badge badge--<?php echo e($area['pastel']); ?>"><?php echo e($area['nome']); ?></span>
-                    <h3 class="cartao-area__titulo"><?php echo e($area['nome']); ?></h3>
-                    <p class="cartao-area__descricao"><?php echo e($area['descricao']); ?></p>
-                    <a class="btn btn--secundario cartao-area__acao" href="ver.php?id=<?php echo e(rawurlencode($area['id'])); ?>">Ver detalhes</a>
-                </article>
-            <?php endforeach; ?>
-        </div>
+        <?php if ($erro_areas !== ''): ?>
+            <div class="alerta alerta--erro" role="alert">
+                <?php echo e($erro_areas); ?>
+            </div>
+        <?php elseif (count($areas) === 0): ?>
+            <div class="estado-vazio">
+                <h2 class="estado-vazio__titulo">Nenhuma área ainda.</h2>
+                <p class="estado-vazio__texto">As áreas cadastradas aparecerão aqui.</p>
+            </div>
+        <?php else: ?>
+            <div class="grid">
+                <?php foreach ($areas as $indice => $area): ?>
+                    <?php $pastel = $pastels[$indice % count($pastels)]; ?>
+                    <article class="cartao-area">
+                        <span class="badge badge--<?php echo e($pastel); ?>"><?php echo e($area['nome']); ?></span>
+                        <h3 class="cartao-area__titulo"><?php echo e($area['nome']); ?></h3>
+                        <p class="cartao-area__descricao"><?php echo e($area['descricao']); ?></p>
+                        <a class="btn btn--secundario cartao-area__acao" href="<?php echo e($url('areas/ver.php?id=' . (int) $area['id'])); ?>">Ver detalhes</a>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </section>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
