@@ -309,3 +309,17 @@ Fase 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7.
 
 As fases 2 e 3 podem trocar de ordem, mas a Fase 1 (autenticação) deve vir
 primeiro porque todas as demais dependem de saber quem é a usuária.
+
+## 5. Temas futuros (cronograma do professor)
+
+- **Tema 13 (Pesquisa, filtros e API JSON):** a parte de painel já foi
+  feita na Fase 5. Pesquisa, filtros e API JSON entram depois da Fase 7,
+  como Fase 8.
+- **Tema 14 (IA):** coberto pela Fase 6.
+- **Tema 15 (Depuração e testes):** coberto pela Fase 7.
+- **Tema 16 (OO):** refatoração das funções em classes, quando o professor
+  der. Não altera banco nem telas. Entra como Fase 9.
+- **Tema 17 (Publicação e documentação):** inclui deploy e README (a
+  tarefa 7.4 cobre o README; o deploy entra depois, como Fase 10).
+- **Tema 18 (Validação e apresentação):** teste com usuárias reais e
+  apresentação final, como Fase 11.
