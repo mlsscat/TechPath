@@ -574,7 +574,11 @@ require __DIR__ . '/../includes/header.php';
                                     </p>
 
                                     <div class="item-lista__acoes">
-                                        <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/concluir.php?id=' . (int) $atividade['id'])); ?>"><?php echo $concluida ? 'Reabrir' : 'Concluir'; ?></a>
+                                        <form action="<?php echo e($url('atividades/concluir.php')); ?>" method="post">
+                                            <?php echo csrf_campo(); ?>
+                                            <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
+                                            <button class="btn btn--secundario btn--compacto" type="submit"><?php echo $concluida ? 'Reabrir' : 'Concluir'; ?></button>
+                                        </form>
 
                                         <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/editar.php?id=' . (int) $atividade['id'])); ?>">Editar</a>
 
