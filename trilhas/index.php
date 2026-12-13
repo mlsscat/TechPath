@@ -136,6 +136,11 @@ $flash = isset($_SESSION['flash']) && is_string($_SESSION['flash'])
     : '';
 unset($_SESSION['flash']);
 
+$flash_erro = isset($_SESSION['flash_erro']) && is_string($_SESSION['flash_erro'])
+    ? trim((string) $_SESSION['flash_erro'])
+    : '';
+unset($_SESSION['flash_erro']);
+
 $titulo_pagina = 'Minhas trilhas';
 $pagina_ativa = 'trilhas';
 require __DIR__ . '/../includes/header.php';
@@ -204,6 +209,12 @@ require __DIR__ . '/../includes/header.php';
     <?php if ($flash !== ''): ?>
         <div class="alerta alerta--sucesso" role="status">
             <?php echo e($flash); ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($flash_erro !== ''): ?>
+        <div class="alerta alerta--erro" role="alert">
+            <?php echo e($flash_erro); ?>
         </div>
     <?php endif; ?>
 
@@ -349,6 +360,7 @@ require __DIR__ . '/../includes/header.php';
         method="post"
         data-form-excluir
     >
+        <?php echo csrf_campo(); ?>
         <input type="hidden" name="id" value="" data-excluir-id>
 
         <h2 class="dialogo-excluir__titulo" id="dialogo-excluir-titulo">
@@ -361,7 +373,7 @@ require __DIR__ . '/../includes/header.php';
         <div class="dialogo-excluir__acoes">
             <button class="btn btn--discreto" type="button" data-fechar-dialogo>Cancelar</button>
             <div class="dialogo-excluir__perigo">
-                <button class="btn btn--perigo" type="button" data-confirmar-exclusao>Excluir</button>
+                <button class="btn btn--perigo" type="submit" data-confirmar-exclusao>Excluir</button>
             </div>
         </div>
     </form>

@@ -190,11 +190,11 @@
     }
 
     /*
-     * trilhas/index.php — confirmação visual da exclusão.
+     * trilhas/index.php — confirmação da exclusão.
      *
      * O <dialog> nativo prende o foco, fecha com Esc e devolve o foco ao
-     * gatilho. Aqui só preenchemos o nome da trilha, abrimos e fechamos.
-     * Nada é enviado: o POST e o token CSRF entram na Fase 3.
+     * gatilho. Aqui preenchemos o nome e o id da trilha no formulário e
+     * abrimos; o POST é enviado normalmente pelo botão "Excluir".
      */
     function initConfirmacaoExclusao() {
         var dialogo = document.getElementById('dialogo-excluir');
@@ -206,12 +206,15 @@
         }
 
         var botaoCancelar = dialogo.querySelector('[data-fechar-dialogo]');
-        var botaoConfirmar = dialogo.querySelector('[data-confirmar-exclusao]');
-        var formulario = dialogo.querySelector('[data-form-excluir]');
+        var campoId = dialogo.querySelector('[data-excluir-id]');
         var i;
 
         function abrir(evento) {
             nome.textContent = evento.currentTarget.getAttribute('data-trilha-nome') || '';
+
+            if (campoId) {
+                campoId.value = evento.currentTarget.getAttribute('data-trilha-id') || '';
+            }
 
             if (!dialogo.open) {
                 dialogo.showModal();
@@ -232,17 +235,6 @@
 
         if (botaoCancelar) {
             botaoCancelar.addEventListener('click', fechar);
-        }
-
-        if (botaoConfirmar) {
-            botaoConfirmar.addEventListener('click', fechar);
-        }
-
-        if (formulario) {
-            formulario.addEventListener('submit', function (evento) {
-                evento.preventDefault();
-                fechar();
-            });
         }
 
         dialogo.addEventListener('click', function (evento) {
