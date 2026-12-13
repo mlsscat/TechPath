@@ -578,7 +578,15 @@ require __DIR__ . '/../includes/header.php';
 
                                         <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/editar.php?id=' . (int) $atividade['id'])); ?>">Editar</a>
 
-                                        <a class="btn btn--discreto btn--compacto item-lista__excluir" href="<?php echo e($url('atividades/excluir.php?id=' . (int) $atividade['id'])); ?>">Excluir</a>
+                                        <form
+                                            action="<?php echo e($url('atividades/excluir.php')); ?>"
+                                            method="post"
+                                            onsubmit="return confirm('Excluir esta atividade?')"
+                                        >
+                                            <?php echo csrf_campo(); ?>
+                                            <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
+                                            <button class="btn btn--perigo btn--compacto" type="submit">Excluir</button>
+                                        </form>
                                     </div>
                                 </div>
                             </li>
