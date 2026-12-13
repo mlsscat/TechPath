@@ -4,12 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
+require __DIR__ . '/../includes/db.php';
+
 /*
  * T4 — Detalhe da área (DESIGN.md §4/§7.5, NAVEGACAO.md §4).
  *
- * Conteúdo de exemplo fixo para validar a leitura, as seções e o CTA.
- * A consulta ao banco entra na Fase 2 do PLANO.md. Por enquanto, um id
- * ausente ou desconhecido exibe o estado "Área não encontrada".
+ * Lê a área do banco pelo id recebido na URL e exibe o conteúdo
+ * cadastrado. Id ausente ou inexistente resulta no estado
+ * "Área não encontrada" com HTTP 404.
  */
 
 if (!function_exists('e')) {
@@ -19,182 +21,54 @@ if (!function_exists('e')) {
     }
 }
 
-$areas = [
-    'frontend' => [
-        'nome' => 'Frontend',
-        'pastel' => 'rosa',
-        'resumo' => 'A área que transforma ideias em telas claras, acessíveis e agradáveis de usar no navegador.',
-        'o_que_e' => [
-            'Frontend é a parte do produto que a pessoa vê e usa. Envolve estruturar o conteúdo com HTML, aplicar o visual com CSS e dar comportamento às interações com JavaScript.',
-            'O trabalho vai além de deixar a tela bonita: é garantir que tudo funcione em celular e computador, carregue rápido e possa ser usado por qualquer pessoa. A colaboração com design e backend faz parte do dia a dia.',
-        ],
-        'onde_atuar' => [
-            'Empresas de tecnologia e produtos digitais.',
-            'Agências e estúdios de desenvolvimento.',
-            'Times internos de marketing, e-commerce e educação.',
-            'Projetos como freelancer, após ganhar experiência.',
-        ],
-        'conhecimentos' => [
-            'HTML semântico e acessibilidade.',
-            'CSS: layout, responsividade e variáveis.',
-            'JavaScript e manipulação do DOM.',
-            'Consumo de APIs e estados de carregamento.',
-            'Git, testes no navegador e noções de desempenho.',
-        ],
-        'por_onde_comecar' => [
-            'Monte uma página simples com título, textos, imagens e links em HTML.',
-            'Pratique CSS criando um layout que funcione bem em 360px e em 1280px.',
-            'Adicione interações pequenas com JavaScript, como abrir um menu ou validar um campo.',
-            'Publique um projeto e peça para alguém testar no celular e no computador.',
-        ],
-    ],
-    'backend' => [
-        'nome' => 'Backend',
-        'pastel' => 'ceu',
-        'resumo' => 'A área que cuida da lógica, dos dados e da comunicação entre o que a pessoa vê e o que o sistema faz.',
-        'o_que_e' => [
-            'Backend é o conjunto de programas que roda no servidor. Ele recebe pedidos do site ou aplicativo, aplica as regras de negócio, consulta o banco de dados e devolve a resposta.',
-            'Quem trabalha com backend pensa em segurança, desempenho e confiabilidade. Também documenta e mantém APIs para que outras partes do produto consigam usar o mesmo serviço.',
-        ],
-        'onde_atuar' => [
-            'Empresas de software, bancos, saúde e varejo.',
-            'Times de plataforma, integração e infraestrutura.',
-            'Startups e produtos digitais em crescimento.',
-            'Consultorias e projetos de modernização de sistemas.',
-        ],
-        'conhecimentos' => [
-            'Uma linguagem de programação, como PHP, Python ou Java.',
-            'Fundamentos de banco de dados e SQL.',
-            'Criação e consumo de APIs HTTP.',
-            'Autenticação, permissões e proteção de dados.',
-            'Testes, versionamento e leitura de logs.',
-        ],
-        'por_onde_comecar' => [
-            'Escolha uma linguagem e pratique lógica com pequenos exercícios.',
-            'Aprenda a criar, ler e alterar dados em uma tabela simples.',
-            'Construa uma API que receba e devolva informações em formato JSON.',
-            'Adicione validação de entrada e tratamento de erros antes de publicar.',
-        ],
-    ],
-    'dados' => [
-        'nome' => 'Dados',
-        'pastel' => 'manteiga',
-        'resumo' => 'A área que organiza informações e ajuda a responder perguntas com evidências.',
-        'o_que_e' => [
-            'A área de Dados reúne atividades de coleta, organização, análise e apresentação de informações. O objetivo é transformar registros dispersos em conhecimento útil para decisões.',
-            'O trabalho pode estar mais próximo da engenharia, preparando bases confiáveis, ou da análise, investigando padrões e comunicando resultados. Em times menores, as duas frentes se misturam.',
-        ],
-        'onde_atuar' => [
-            'Empresas de tecnologia, finanças, varejo e saúde.',
-            'Times de produto, marketing e operações.',
-            'Órgãos públicos e organizações de pesquisa.',
-            'Consultorias especializadas em análise e inteligência de dados.',
-        ],
-        'conhecimentos' => [
-            'Planilhas e organização de bases.',
-            'SQL para consultar e cruzar tabelas.',
-            'Estatística básica e leitura de gráficos.',
-            'Python ou outra linguagem para análise.',
-            'Comunicação clara de resultados.',
-        ],
-        'por_onde_comecar' => [
-            'Pratique SQL com uma base pública pequena e perguntas objetivas.',
-            'Aprenda a limpar dados repetidos, vazios e fora de formato.',
-            'Crie gráficos simples e escreva uma conclusão para cada um.',
-            'Monte um pequeno projeto com pergunta, método e resultado.',
-        ],
-    ],
-    'ux-ui' => [
-        'nome' => 'UX/UI Design',
-        'pastel' => 'menta',
-        'resumo' => 'A área que estuda as pessoas e desenha experiências fáceis de entender e usar.',
-        'o_que_e' => [
-            'UX Design olha para a jornada completa: quem usa, o que precisa, onde encontra dificuldade e como a solução pode ajudar. UI Design cuida da interface visível, como hierarquia, cores, tipografia e componentes.',
-            'As duas frentes trabalham juntas com pesquisa, protótipos e testes. O resultado esperado é uma experiência coerente, acessível e alinhada ao que o produto precisa entregar.',
-        ],
-        'onde_atuar' => [
-            'Empresas de produtos digitais e agências de design.',
-            'Times de tecnologia, e-commerce e serviços financeiros.',
-            'Projetos de governo digital e impacto social.',
-            'Consultorias de pesquisa e acessibilidade.',
-        ],
-        'conhecimentos' => [
-            'Pesquisa com pessoas e entrevistas.',
-            'Arquitetura da informação e fluxos de navegação.',
-            'Wireframes, protótipos e testes de usabilidade.',
-            'Hierarquia visual, tipografia e cor.',
-            'Acessibilidade e escrita de interface.',
-        ],
-        'por_onde_comecar' => [
-            'Escolha um aplicativo que você usa e anote onde sente dificuldade.',
-            'Desenhe o fluxo de uma tarefa simples em papel.',
-            'Transforme o desenho em um protótipo navegável.',
-            'Peça para duas pessoas tentarem a tarefa e observe sem explicar.',
-        ],
-    ],
-    'seguranca' => [
-        'nome' => 'Segurança',
-        'pastel' => 'pessego',
-        'resumo' => 'A área que protege sistemas, redes e informações contra acessos indevidos e ataques.',
-        'o_que_e' => [
-            'Segurança da informação reúne práticas para preservar confidencialidade, integridade e disponibilidade dos dados. Isso inclui avaliar riscos, configurar proteções e responder a incidentes.',
-            'A atuação é preventiva e investigativa. Profissionais ajudam times a construir sistemas mais seguros, analisam sinais de ataque e explicam recomendações de forma compreensível.',
-        ],
-        'onde_atuar' => [
-            'Empresas de tecnologia, bancos e telecomunicações.',
-            'Times de segurança defensiva e resposta a incidentes.',
-            'Consultorias de testes de invasão e auditoria.',
-            'Órgãos públicos e empresas que tratam dados sensíveis.',
-        ],
-        'conhecimentos' => [
-            'Redes, sistemas operacionais e linha de comando.',
-            'Fundamentos de criptografia e autenticação.',
-            'Segurança de aplicações web e APIs.',
-            'Análise de logs e resposta a incidentes.',
-            'Ética, privacidade e comunicação de riscos.',
-        ],
-        'por_onde_comecar' => [
-            'Estude como a web funciona: requisições, servidores e navegador.',
-            'Pratique em laboratórios legais e ambientes de treino.',
-            'Aprenda a revisar configurações e permissões básicas.',
-            'Documente um estudo de caso sem expor dados reais de pessoas.',
-        ],
-    ],
-    'mobile' => [
-        'nome' => 'Mobile',
-        'pastel' => 'rosa',
-        'resumo' => 'A área que cria aplicativos para celular com foco em contexto, desempenho e uso no dia a dia.',
-        'o_que_e' => [
-            'Mobile é o desenvolvimento de aplicativos para Android e iOS. Pode ser nativo, com ferramentas específicas de cada sistema, ou multiplataforma, compartilhando parte do código.',
-            'Além da tela pequena, é preciso lidar com conexão instável, bateria, notificações, permissões e diferentes tamanhos de aparelho. Testar em dispositivos reais faz parte do trabalho.',
-        ],
-        'onde_atuar' => [
-            'Empresas de aplicativos, bancos, saúde e transporte.',
-            'Times de produto com aplicativos próprios.',
-            'Startups que validam um serviço no celular.',
-            'Consultorias de desenvolvimento multiplataforma.',
-        ],
-        'conhecimentos' => [
-            'Uma ferramenta nativa ou multiplataforma.',
-            'Layout responsivo e padrões de cada sistema.',
-            'Consumo de APIs e armazenamento local.',
-            'Testes em aparelhos e depuração.',
-            'Publicação e atualização nas lojas de aplicativos.',
-        ],
-        'por_onde_comecar' => [
-            'Escolha uma plataforma e instale o ambiente oficial de desenvolvimento.',
-            'Crie um aplicativo pequeno com uma tela e um formulário.',
-            'Conecte a tela a uma API simples e trate os estados de erro.',
-            'Teste em um aparelho real e publique uma versão de teste.',
-        ],
-    ],
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$area = null;
+$erro_area = '';
+
+if ($id === false || $id === null || $id <= 0) {
+    http_response_code(404);
+} else {
+    try {
+        $consulta = $pdo->prepare(
+            'SELECT id, nome, slug, descricao, conteudo FROM areas WHERE id = :id'
+        );
+        $consulta->execute(['id' => $id]);
+        $registro = $consulta->fetch();
+
+        if ($registro !== false) {
+            $area = $registro;
+        } else {
+            http_response_code(404);
+        }
+    } catch (PDOException $erro) {
+        error_log('Falha ao carregar área: ' . $erro->getMessage());
+        http_response_code(500);
+        $erro_area = 'Não foi possível carregar a área. Tente novamente.';
+    }
+}
+
+$pastels = ['rosa', 'ceu', 'manteiga', 'menta', 'pessego'];
+$pastel_por_slug = [
+    'frontend' => 'rosa',
+    'backend' => 'ceu',
+    'dados' => 'manteiga',
+    'design' => 'menta',
+    'ux-ui' => 'menta',
+    'seguranca' => 'pessego',
+    'mobile' => 'rosa',
 ];
 
-$id = isset($_GET['id']) ? trim((string) $_GET['id']) : '';
-$area = isset($areas[$id]) ? $areas[$id] : null;
+$pastel = 'rosa';
 
-if ($area === null) {
-    http_response_code(404);
+if ($area !== null) {
+    $slug_area = (string) $area['slug'];
+
+    if (isset($pastel_por_slug[$slug_area])) {
+        $pastel = $pastel_por_slug[$slug_area];
+    } else {
+        $indice_pastel = ((int) $area['id'] - 1) % count($pastels);
+        $pastel = $pastels[$indice_pastel];
+    }
 }
 
 $titulo_pagina = $area !== null ? $area['nome'] : 'Área não encontrada';
@@ -202,7 +76,7 @@ $pagina_ativa = 'areas';
 require __DIR__ . '/../includes/header.php';
 ?>
 <style>
-    /* Estilos locais desta tela (dados de exemplo), conforme DESIGN.md §4/§7.5. */
+    /* Estilos locais desta tela, conforme DESIGN.md §4/§7.5. */
     .voltar {
         display: inline-flex;
         align-items: center;
@@ -333,7 +207,13 @@ require __DIR__ . '/../includes/header.php';
 </style>
 
 <div class="container">
-    <?php if ($area === null): ?>
+    <?php if ($erro_area !== ''): ?>
+        <section class="estado-vazio" aria-labelledby="titulo-erro-area">
+            <h1 id="titulo-erro-area">Não foi possível carregar a área</h1>
+            <p class="estado-vazio__texto"><?php echo e($erro_area); ?></p>
+            <a class="btn btn--primario estado-vazio__acao" href="index.php">Ver todas as áreas</a>
+        </section>
+    <?php elseif ($area === null): ?>
         <section class="estado-vazio" aria-labelledby="titulo-area-nao-encontrada">
             <h1 id="titulo-area-nao-encontrada">Área não encontrada</h1>
             <p class="estado-vazio__texto">Esta área não existe ou o endereço está incompleto.</p>
@@ -344,49 +224,34 @@ require __DIR__ . '/../includes/header.php';
 
         <article class="detalhe-area" aria-labelledby="titulo-area">
             <header class="detalhe-area__cabecalho">
-                <span class="badge badge--<?php echo e($area['pastel']); ?>"><?php echo e($area['nome']); ?></span>
+                <span class="badge badge--<?php echo e($pastel); ?>"><?php echo e($area['nome']); ?></span>
                 <h1 class="detalhe-area__titulo" id="titulo-area"><?php echo e($area['nome']); ?></h1>
-                <p class="detalhe-area__resumo"><?php echo e($area['resumo']); ?></p>
+                <p class="detalhe-area__resumo"><?php echo e($area['descricao']); ?></p>
             </header>
 
             <div class="detalhe-area__conteudo">
+                <?php
+                $paragrafos = preg_split(
+                    '/\R{2,}/',
+                    trim((string) $area['conteudo'])
+                );
+
+                if ($paragrafos === false) {
+                    $paragrafos = [(string) $area['conteudo']];
+                }
+                ?>
                 <section class="detalhe-area__secao" aria-labelledby="secao-o-que-e">
                     <h2 id="secao-o-que-e">O que é</h2>
-                    <?php foreach ($area['o_que_e'] as $paragrafo): ?>
-                        <p><?php echo e($paragrafo); ?></p>
+                    <?php foreach ($paragrafos as $paragrafo): ?>
+                        <?php if ($paragrafo !== ''): ?>
+                            <p><?php echo e($paragrafo); ?></p>
+                        <?php endif; ?>
                     <?php endforeach; ?>
-                </section>
-
-                <section class="detalhe-area__secao" aria-labelledby="secao-onde-atuar">
-                    <h2 id="secao-onde-atuar">Onde atuar</h2>
-                    <ul>
-                        <?php foreach ($area['onde_atuar'] as $item): ?>
-                            <li><?php echo e($item); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-
-                <section class="detalhe-area__secao" aria-labelledby="secao-conhecimentos">
-                    <h2 id="secao-conhecimentos">Conhecimentos</h2>
-                    <ul>
-                        <?php foreach ($area['conhecimentos'] as $item): ?>
-                            <li><?php echo e($item); ?></li>
-                        <?php endforeach; ?>
-                    </ul>
-                </section>
-
-                <section class="detalhe-area__secao" aria-labelledby="secao-por-onde-comecar">
-                    <h2 id="secao-por-onde-comecar">Por onde começar</h2>
-                    <ol>
-                        <?php foreach ($area['por_onde_comecar'] as $passo): ?>
-                            <li><?php echo e($passo); ?></li>
-                        <?php endforeach; ?>
-                    </ol>
                 </section>
             </div>
 
             <div class="detalhe-area__cta">
-                <a class="btn btn--primario" href="<?php echo e($url('trilhas/criar.php?area=' . rawurlencode($id))); ?>">Criar trilha nesta área</a>
+                <a class="btn btn--primario" href="<?php echo e($url('trilhas/criar.php?area_id=' . (int) $area['id'])); ?>">Criar trilha nesta área</a>
             </div>
         </article>
     <?php endif; ?>
