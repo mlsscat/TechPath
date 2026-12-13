@@ -4,12 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
+require __DIR__ . '/../includes/db.php';
+
 /*
  * T8 — Criar trilha (DESIGN.md §7.1/§7.2/§7.6, NAVEGACAO.md §3.4/§4).
  *
- * Formulário visual com dados de exemplo fixos. A persistência, o token
- * CSRF e a validação no servidor entram na Fase 3 do PLANO.md; até lá, esta
- * página valida o resumo de erros, os campos e a hierarquia dos botões.
+ * Processa o POST, valida os campos no servidor e insere a trilha no
+ * banco vinculada à usuária da sessão. Em caso de erro, repopula o
+ * formulário; em caso de sucesso, redireciona para a lista com flash.
  */
 
 if (!function_exists('e')) {
@@ -19,14 +21,110 @@ if (!function_exists('e')) {
     }
 }
 
-$areas = [
-    'frontend' => 'Frontend',
-    'dados' => 'Dados',
-    'ux-ui' => 'UX/UI Design',
-    'backend' => 'Backend',
-    'seguranca' => 'Segurança',
-    'mobile' => 'Mobile',
-];
+$erros = [];
+$titulo_trilha = '';
+$descricao = '';
+$area_id = null;
+$areas = [];
+
+try {
+    $consulta = $pdo->prepare('SELECT id, nome FROM areas ORDER BY nome');
+    $consulta->execute();
+    $areas = $consulta->fetchAll();
+} catch (PDOException $erro) {
+    error_log('Falha ao carregar áreas: ' . $erro->getMessage());
+    $erros['geral'] = 'Não foi possível carregar as áreas. Tente novamente.';
+}
+
+$area_id_get = filter_input(INPUT_GET, 'area_id', FILTER_VALIDATE_INT);
+
+if ($area_id_get !== false && $area_id_get !== null && $area_id_get > 0) {
+    foreach ($areas as $area) {
+        if ((int) $area['id'] === $area_id_get) {
+            $area_id = $area_id_get;
+            break;
+        }
+    }
+}
+
+if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $titulo_trilha = isset($_POST['titulo']) ? trim((string) $_POST['titulo']) : '';
+    $descricao = isset($_POST['descricao']) ? trim((string) $_POST['descricao']) : '';
+    $area_post = isset($_POST['area_id']) ? trim((string) $_POST['area_id']) : '';
+
+    $area_id = null;
+
+    if ($area_post !== '') {
+        $area_post_id = filter_var($area_post, FILTER_VALIDATE_INT);
+
+        if ($area_post_id !== false && $area_post_id > 0) {
+            $area_id = (int) $area_post_id;
+        }
+    }
+
+    if (!csrf_validar()) {
+        $erros['csrf'] = 'Sessão expirada. Tente novamente.';
+    } else {
+        if ($titulo_trilha === '') {
+            $erros['titulo'] = 'Informe o título da trilha.';
+        } elseif (
+            mb_strlen($titulo_trilha, 'UTF-8') < 3 ||
+            mb_strlen($titulo_trilha, 'UTF-8') > 100
+        ) {
+            $erros['titulo'] = 'O título precisa ter entre 3 e 100 caracteres.';
+        }
+
+        if (mb_strlen($descricao, 'UTF-8') > 500) {
+            $erros['descricao'] = 'A descrição deve ter no máximo 500 caracteres.';
+        }
+
+        if ($area_post !== '' && $area_id === null) {
+            $erros['area_id'] = 'Selecione uma área válida.';
+        }
+
+        if ($area_id !== null && !isset($erros['area_id'])) {
+            try {
+                $consulta = $pdo->prepare(
+                    'SELECT 1 FROM areas WHERE id = :id LIMIT 1'
+                );
+                $consulta->execute(['id' => $area_id]);
+
+                if ($consulta->fetchColumn() === false) {
+                    $erros['area_id'] = 'A área selecionada não existe.';
+                    $area_id = null;
+                }
+            } catch (PDOException $erro) {
+                error_log('Falha ao validar área: ' . $erro->getMessage());
+                $erros['area_id'] = 'Não foi possível validar a área. Tente novamente.';
+                $area_id = null;
+            }
+        }
+
+        if (count($erros) === 0) {
+            try {
+                $inserir = $pdo->prepare(
+                    'INSERT INTO trails (user_id, area_id, titulo, descricao, ' .
+                    'is_template) VALUES (:user_id, :area_id, :titulo, ' .
+                    ':descricao, 0)'
+                );
+                $inserir->execute([
+                    'user_id' => (int) $_SESSION['user_id'],
+                    'area_id' => $area_id,
+                    'titulo' => $titulo_trilha,
+                    'descricao' => $descricao,
+                ]);
+
+                $_SESSION['flash'] = 'Trilha criada! Agora adicione atividades.';
+
+                header('Location: ' . url_base_projeto() . '/trilhas/index.php');
+                exit;
+            } catch (PDOException $erro) {
+                error_log('Falha ao criar trilha: ' . $erro->getMessage());
+                $erros['geral'] = 'Não foi possível criar a trilha. Tente novamente.';
+            }
+        }
+    }
+}
 
 $titulo_pagina = 'Criar trilha';
 $pagina_ativa = 'trilhas';
@@ -42,8 +140,23 @@ require __DIR__ . '/../includes/header.php';
             <p class="formulario-trilha__obrigatorio">* obrigatório</p>
         </header>
 
-        <form class="formulario needs-validation" action="criar.php" method="post" data-sem-post="true" aria-labelledby="titulo-pagina" novalidate>
-            <div class="campo">
+        <form class="formulario needs-validation" action="criar.php" method="post" aria-labelledby="titulo-pagina" novalidate>
+            <?php echo csrf_campo(); ?>
+
+            <?php if (count($erros) > 0): ?>
+                <div class="alerta alerta--erro" role="alert">
+                    <div>
+                        <p><strong>Não foi possível criar a trilha:</strong></p>
+                        <ul class="resumo-erros__lista">
+                            <?php foreach ($erros as $erro): ?>
+                                <li><?php echo e($erro); ?></li>
+                            <?php endforeach; ?>
+                        </ul>
+                    </div>
+                </div>
+            <?php endif; ?>
+
+            <div class="campo<?php echo isset($erros['titulo']) ? ' campo--erro' : ''; ?>">
                 <label class="campo__rotulo" for="titulo">Título *</label>
                 <input
                     class="campo__controle"
@@ -52,15 +165,17 @@ require __DIR__ . '/../includes/header.php';
                     type="text"
                     minlength="3"
                     maxlength="100"
+                    value="<?php echo e($titulo_trilha); ?>"
                     autocomplete="off"
                     required
                     aria-describedby="titulo-apoio titulo-erro"
+                    <?php echo isset($erros['titulo']) ? 'aria-invalid="true"' : ''; ?>
                 >
                 <p class="campo__apoio" id="titulo-apoio">Entre 3 e 100 caracteres.</p>
-                <span class="error-message" id="titulo-erro">O título precisa ter entre 3 e 100 caracteres.</span>
+                <span class="error-message" id="titulo-erro"><?php echo e(isset($erros['titulo']) ? $erros['titulo'] : 'O título precisa ter entre 3 e 100 caracteres.'); ?></span>
             </div>
 
-            <div class="campo">
+            <div class="campo<?php echo isset($erros['descricao']) ? ' campo--erro' : ''; ?>">
                 <label class="campo__rotulo" for="descricao">Descrição</label>
                 <textarea
                     class="campo__controle campo__controle--textarea"
@@ -69,20 +184,31 @@ require __DIR__ . '/../includes/header.php';
                     rows="4"
                     maxlength="500"
                     aria-describedby="descricao-apoio descricao-erro"
-                >Quero organizar meus primeiros passos em HTML, CSS e JavaScript.</textarea>
+                    <?php echo isset($erros['descricao']) ? 'aria-invalid="true"' : ''; ?>
+                ><?php echo e($descricao); ?></textarea>
                 <p class="campo__apoio" id="descricao-apoio">Opcional. Até 500 caracteres.</p>
-                <span class="error-message" id="descricao-erro">Máximo de 500 caracteres.</span>
+                <span class="error-message" id="descricao-erro"><?php echo e(isset($erros['descricao']) ? $erros['descricao'] : 'Máximo de 500 caracteres.'); ?></span>
             </div>
 
-            <div class="campo">
-                <label class="campo__rotulo" for="area">Área</label>
-                <select class="campo__controle" id="area" name="area" aria-describedby="area-apoio">
-                    <option value="" selected>Sem área</option>
-                    <?php foreach ($areas as $valor => $rotulo): ?>
-                        <option value="<?php echo e($valor); ?>"><?php echo e($rotulo); ?></option>
+            <div class="campo<?php echo isset($erros['area_id']) ? ' campo--erro' : ''; ?>">
+                <label class="campo__rotulo" for="area_id">Área</label>
+                <select
+                    class="campo__controle"
+                    id="area_id"
+                    name="area_id"
+                    aria-describedby="area-apoio area-erro"
+                    <?php echo isset($erros['area_id']) ? 'aria-invalid="true"' : ''; ?>
+                >
+                    <option value=""<?php echo $area_id === null ? ' selected' : ''; ?>>Sem área</option>
+                    <?php foreach ($areas as $area): ?>
+                        <option
+                            value="<?php echo (int) $area['id']; ?>"
+                            <?php echo (int) $area['id'] === $area_id ? 'selected' : ''; ?>
+                        ><?php echo e($area['nome']); ?></option>
                     <?php endforeach; ?>
                 </select>
                 <p class="campo__apoio" id="area-apoio">Opcional. Ajuda a organizar suas trilhas.</p>
+                <span class="error-message" id="area-erro"><?php echo e(isset($erros['area_id']) ? $erros['area_id'] : 'Selecione uma área válida.'); ?></span>
             </div>
 
             <div class="formulario__acoes">

@@ -131,6 +131,11 @@ $data_atualizacao = function ($data): string {
     return $timestamp === false ? '' : date('d/m/Y', $timestamp);
 };
 
+$flash = isset($_SESSION['flash']) && is_string($_SESSION['flash'])
+    ? trim((string) $_SESSION['flash'])
+    : '';
+unset($_SESSION['flash']);
+
 $titulo_pagina = 'Minhas trilhas';
 $pagina_ativa = 'trilhas';
 require __DIR__ . '/../includes/header.php';
@@ -195,6 +200,12 @@ require __DIR__ . '/../includes/header.php';
             <?php echo $aba === 'modelos' ? 'aria-current="page"' : ''; ?>
         >Modelos</a>
     </nav>
+
+    <?php if ($flash !== ''): ?>
+        <div class="alerta alerta--sucesso" role="status">
+            <?php echo e($flash); ?>
+        </div>
+    <?php endif; ?>
 
     <?php if ($erro_trilhas !== ''): ?>
         <div class="alerta alerta--erro" role="alert">
