@@ -4,12 +4,14 @@ declare(strict_types=1);
 require __DIR__ . '/includes/auth.php';
 exigir_login();
 
+require __DIR__ . '/includes/db.php';
+
 /*
  * T5 — Painel (DESIGN.md §7.4/§7.11, NAVEGACAO.md §4).
  *
- * Visão geral com dados de exemplo fixos. A consulta ao banco entra na
- * Fase 5 do PLANO.md; até lá, esta página valida a saudação, os cartões
- * de resumo, o destaque de progresso e a responsividade.
+ * Visão geral com os dados reais da usuária logada: trilhas em andamento,
+ * trilhas concluídas, atividades pendentes e o próximo passo. Todas as
+ * consultas filtram por user_id e ignoram as trilhas modelo.
  */
 
 if (!function_exists('e')) {
@@ -20,91 +22,148 @@ if (!function_exists('e')) {
 }
 
 $nome = isset($_SESSION['nome']) ? trim((string) $_SESSION['nome']) : '';
+$usuaria_id = (int) $_SESSION['user_id'];
 
-$trilhas = [
-    [
-        'id' => 1,
-        'titulo' => 'Fundamentos de Web',
-        'area' => 'Frontend',
-        'pastel' => 'rosa',
-        'descricao' => 'HTML, CSS e o primeiro JavaScript.',
-        'concluidas' => 6,
-        'total' => 8,
-        'ultima' => 'há 2 dias',
-    ],
-    [
-        'id' => 2,
-        'titulo' => 'Lógica com Python',
-        'area' => 'Dados',
-        'pastel' => 'manteiga',
-        'descricao' => 'Variáveis, condições e repetições na prática.',
-        'concluidas' => 2,
-        'total' => 5,
-        'ultima' => 'há 5 dias',
-    ],
-    [
-        'id' => 3,
-        'titulo' => 'Design de Interfaces',
-        'area' => 'UX/UI Design',
-        'pastel' => 'menta',
-        'descricao' => 'Hierarquia, tipografia e testes de usabilidade.',
-        'concluidas' => 4,
-        'total' => 4,
-        'ultima' => 'há 1 semana',
-    ],
-    [
-        'id' => 4,
-        'titulo' => 'Introdução ao Backend',
-        'area' => 'Backend',
-        'pastel' => 'ceu',
-        'descricao' => 'Servidor, banco de dados e primeiras APIs.',
-        'concluidas' => 0,
-        'total' => 6,
-        'ultima' => 'há 2 semanas',
-    ],
-];
+$trilhas = [];
+$erro_painel = '';
 
-$percentual = function (array $trilha): int {
-    if ($trilha['total'] <= 0) {
+try {
+    $consulta = $pdo->prepare(
+        'SELECT t.id, t.titulo, t.descricao, t.area_id, t.atualizado_em, ' .
+        'a.nome AS area_nome, ' .
+        'COUNT(act.id) AS total, ' .
+        "COALESCE(SUM(CASE WHEN act.status = 'concluida' THEN 1 ELSE 0 END), 0) AS concluidas " .
+        'FROM trails t ' .
+        'LEFT JOIN areas a ON a.id = t.area_id ' .
+        'LEFT JOIN activities act ON act.trail_id = t.id ' .
+        'WHERE t.user_id = :user_id AND t.is_template = 0 ' .
+        'GROUP BY t.id ' .
+        'ORDER BY t.atualizado_em DESC'
+    );
+    $consulta->execute(['user_id' => $usuaria_id]);
+    $trilhas = $consulta->fetchAll();
+} catch (PDOException $erro) {
+    error_log('Falha ao carregar o painel: ' . $erro->getMessage());
+    $erro_painel = 'Não foi possível carregar o painel. Tente novamente.';
+}
+
+$percentual = function (int $concluidas, int $total): int {
+    if ($total <= 0) {
         return 0;
     }
 
-    $valor = (int) round(($trilha['concluidas'] / $trilha['total']) * 100);
+    $valor = (int) round(($concluidas / $total) * 100);
 
     return max(0, min(100, $valor));
 };
 
-$em_andamento = 0;
-$concluidas = 0;
-$atividades_pendentes = 0;
-$ativas = [];
+$pastel_por_area = [
+    'Frontend' => 'rosa',
+    'Backend' => 'ceu',
+    'Dados' => 'manteiga',
+    'Design' => 'menta',
+    'UX/UI Design' => 'menta',
+    'Segurança' => 'pessego',
+    'Mobile' => 'rosa',
+];
 
-foreach ($trilhas as $trilha) {
-    $pct = $percentual($trilha);
+$nome_da_area = function (array $trilha): string {
+    $area = isset($trilha['area_nome']) ? trim((string) $trilha['area_nome']) : '';
 
-    if ($pct >= 100) {
-        $concluidas++;
-    } else {
-        $em_andamento++;
-        $ativas[] = $trilha;
+    return $area !== '' ? $area : 'Sem área';
+};
+
+$pastel_da_trilha = function (array $trilha) use ($pastel_por_area) {
+    $area = isset($trilha['area_nome']) ? trim((string) $trilha['area_nome']) : '';
+
+    if ($area === '') {
+        return null;
     }
 
-    $atividades_pendentes += max(0, $trilha['total'] - $trilha['concluidas']);
+    if (isset($pastel_por_area[$area])) {
+        return $pastel_por_area[$area];
+    }
+
+    $area_id = isset($trilha['area_id']) ? (int) $trilha['area_id'] : 0;
+    if ($area_id <= 0) {
+        return null;
+    }
+
+    $pastels = ['rosa', 'ceu', 'manteiga', 'menta', 'pessego'];
+
+    return $pastels[($area_id - 1) % count($pastels)];
+};
+
+$data_atualizacao = function ($data): string {
+    $timestamp = strtotime((string) $data);
+
+    return $timestamp === false ? '' : date('d/m/Y', $timestamp);
+};
+
+$trilhas_em_andamento = 0;
+$trilhas_concluidas = 0;
+$atividades_pendentes = 0;
+
+foreach ($trilhas as $indice => $trilha) {
+    $total = (int) $trilha['total'];
+    $concluidas = (int) $trilha['concluidas'];
+    $pct = $percentual($concluidas, $total);
+
+    $trilhas[$indice]['total'] = $total;
+    $trilhas[$indice]['concluidas'] = $concluidas;
+    $trilhas[$indice]['pct'] = $pct;
+    $trilhas[$indice]['ordem'] = $indice;
+
+    if ($total > 0 && $pct < 100) {
+        $trilhas_em_andamento++;
+    }
+
+    if ($pct === 100) {
+        $trilhas_concluidas++;
+    }
+
+    $atividades_pendentes += max(0, $total - $concluidas);
 }
 
-usort($ativas, function (array $a, array $b) use ($percentual): int {
-    return $percentual($b) <=> $percentual($a);
-});
+$destaque = null;
+$proxima = null;
 
-$destaque = isset($ativas[0]) ? $ativas[0] : null;
-$proxima = isset($ativas[1]) ? $ativas[1] : null;
+if (count($trilhas) > 0) {
+    $ordenadas = $trilhas;
+
+    usort($ordenadas, function (array $a, array $b): int {
+        if ($a['pct'] !== $b['pct']) {
+            return $b['pct'] <=> $a['pct'];
+        }
+
+        return $a['ordem'] <=> $b['ordem'];
+    });
+
+    foreach ($ordenadas as $trilha) {
+        if ($trilha['pct'] < 100) {
+            $destaque = $trilha;
+            break;
+        }
+    }
+
+    if ($destaque === null) {
+        $destaque = $ordenadas[0];
+    }
+
+    foreach ($ordenadas as $trilha) {
+        if ((int) $trilha['id'] !== (int) $destaque['id']) {
+            $proxima = $trilha;
+            break;
+        }
+    }
+}
 
 $titulo_pagina = 'Painel';
 $pagina_ativa = 'painel';
 require __DIR__ . '/includes/header.php';
 ?>
 <style>
-    /* Estilos locais desta tela (dados de exemplo), conforme DESIGN.md §7.4/§7.5/§7.11. */
+    /* Estilos locais desta tela, conforme DESIGN.md §7.4/§7.5/§7.11. */
     .visualmente-oculto {
         position: absolute;
         width: 1px;
@@ -379,11 +438,11 @@ require __DIR__ . '/includes/header.php';
 
         <ul class="resumo">
             <li class="resumo__cartao">
-                <strong class="resumo__numero"><?php echo (int) $em_andamento; ?></strong>
+                <strong class="resumo__numero"><?php echo (int) $trilhas_em_andamento; ?></strong>
                 <span class="resumo__rotulo">Trilhas em andamento</span>
             </li>
             <li class="resumo__cartao">
-                <strong class="resumo__numero"><?php echo (int) $concluidas; ?></strong>
+                <strong class="resumo__numero"><?php echo (int) $trilhas_concluidas; ?></strong>
                 <span class="resumo__rotulo">Trilhas concluídas</span>
             </li>
             <li class="resumo__cartao">
@@ -393,64 +452,101 @@ require __DIR__ . '/includes/header.php';
         </ul>
     </section>
 
-    <section class="continue" aria-labelledby="titulo-continue">
-        <h2 id="titulo-continue">Continue de onde parou</h2>
-
-        <div class="continue__grade">
-            <?php if ($destaque !== null): ?>
-                <?php $pct_destaque = $percentual($destaque); ?>
-                <article class="cartao cartao--destaque">
-                    <div class="cartao__topo">
-                        <div class="cartao__badges">
-                            <span class="badge badge--<?php echo e($destaque['pastel']); ?>"><?php echo e($destaque['area']); ?></span>
-                        </div>
-                        <span class="cartao__meta">última atividade <?php echo e($destaque['ultima']); ?></span>
-                    </div>
-
-                    <h3 class="cartao__titulo"><?php echo e($destaque['titulo']); ?></h3>
-                    <p class="cartao__descricao"><?php echo e($destaque['descricao']); ?></p>
-
-                    <p class="cartao__progresso"><?php echo e($destaque['concluidas'] . ' de ' . $destaque['total'] . ' atividades — ' . $pct_destaque . '%'); ?></p>
-                    <progress
-                        class="progresso<?php echo $pct_destaque >= 100 ? ' progresso--concluido' : ''; ?>"
-                        value="<?php echo (int) $pct_destaque; ?>"
-                        max="100"
-                        aria-label="Progresso da trilha <?php echo e($destaque['titulo']); ?>"
-                    ><?php echo (int) $pct_destaque; ?>%</progress>
-
-                    <div class="cartao__acoes">
-                        <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/ver.php?id=' . (int) $destaque['id'])); ?>">Abrir</a>
-                    </div>
-                </article>
-            <?php endif; ?>
-
-            <?php if ($proxima !== null): ?>
-                <?php $pct_proxima = $percentual($proxima); ?>
-                <article class="cartao">
-                    <div class="cartao__topo">
-                        <div class="cartao__badges">
-                            <span class="badge badge--<?php echo e($proxima['pastel']); ?>"><?php echo e($proxima['area']); ?></span>
-                        </div>
-                        <span class="cartao__meta">última atividade <?php echo e($proxima['ultima']); ?></span>
-                    </div>
-
-                    <h3 class="cartao__titulo"><?php echo e($proxima['titulo']); ?></h3>
-                    <p class="cartao__descricao"><?php echo e($proxima['descricao']); ?></p>
-
-                    <p class="cartao__progresso"><?php echo e($proxima['concluidas'] . ' de ' . $proxima['total'] . ' atividades — ' . $pct_proxima . '%'); ?></p>
-                    <progress
-                        class="progresso<?php echo $pct_proxima >= 100 ? ' progresso--concluido' : ''; ?>"
-                        value="<?php echo (int) $pct_proxima; ?>"
-                        max="100"
-                        aria-label="Progresso da trilha <?php echo e($proxima['titulo']); ?>"
-                    ><?php echo (int) $pct_proxima; ?>%</progress>
-
-                    <div class="cartao__acoes">
-                        <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/ver.php?id=' . (int) $proxima['id'])); ?>">Abrir</a>
-                    </div>
-                </article>
-            <?php endif; ?>
+    <?php if ($erro_painel !== ''): ?>
+        <div class="alerta alerta--erro" role="alert">
+            <?php echo e($erro_painel); ?>
         </div>
-    </section>
+    <?php elseif (count($trilhas) === 0): ?>
+        <section class="continue" aria-labelledby="titulo-comece">
+            <h2 id="titulo-comece">Comece por aqui</h2>
+
+            <article class="cartao">
+                <h3 class="cartao__titulo">Você ainda não criou trilhas.</h3>
+                <p class="cartao__descricao">Comece criando sua primeira trilha de estudos.</p>
+
+                <div class="cartao__acoes">
+                    <a class="btn btn--primario" href="<?php echo e($url('trilhas/criar.php')); ?>">Criar trilha</a>
+                </div>
+            </article>
+        </section>
+    <?php else: ?>
+        <section class="continue" aria-labelledby="titulo-continue">
+            <h2 id="titulo-continue">Continue de onde parou</h2>
+
+            <div class="continue__grade">
+                <?php if ($destaque !== null): ?>
+                    <?php
+                    $area_destaque = $nome_da_area($destaque);
+                    $pastel_destaque = $pastel_da_trilha($destaque);
+                    $pct_destaque = (int) $destaque['pct'];
+                    $data_destaque = $data_atualizacao($destaque['atualizado_em']);
+                    ?>
+                    <article class="cartao cartao--destaque">
+                        <div class="cartao__topo">
+                            <div class="cartao__badges">
+                                <span class="badge<?php echo $pastel_destaque !== null ? ' badge--' . e($pastel_destaque) : ''; ?>"><?php echo e($area_destaque); ?></span>
+                            </div>
+                            <?php if ($data_destaque !== ''): ?>
+                                <span class="cartao__meta">Atualizada em <?php echo e($data_destaque); ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <h3 class="cartao__titulo">
+                            <a href="<?php echo e($url('trilhas/ver.php?id=' . (int) $destaque['id'])); ?>"><?php echo e($destaque['titulo']); ?></a>
+                        </h3>
+                        <p class="cartao__descricao"><?php echo e((string) $destaque['descricao']); ?></p>
+
+                        <p class="cartao__progresso"><?php echo e($destaque['concluidas'] . ' de ' . $destaque['total'] . ' — ' . $pct_destaque . '%'); ?></p>
+                        <progress
+                            class="progresso<?php echo $pct_destaque >= 100 ? ' progresso--concluido' : ''; ?>"
+                            value="<?php echo (int) $pct_destaque; ?>"
+                            max="100"
+                            aria-label="Progresso da trilha <?php echo e($destaque['titulo']); ?>"
+                        ><?php echo (int) $pct_destaque; ?>%</progress>
+
+                        <div class="cartao__acoes">
+                            <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/ver.php?id=' . (int) $destaque['id'])); ?>">Continuar</a>
+                        </div>
+                    </article>
+                <?php endif; ?>
+
+                <?php if ($proxima !== null): ?>
+                    <?php
+                    $area_proxima = $nome_da_area($proxima);
+                    $pastel_proxima = $pastel_da_trilha($proxima);
+                    $pct_proxima = (int) $proxima['pct'];
+                    $data_proxima = $data_atualizacao($proxima['atualizado_em']);
+                    ?>
+                    <article class="cartao">
+                        <div class="cartao__topo">
+                            <div class="cartao__badges">
+                                <span class="badge<?php echo $pastel_proxima !== null ? ' badge--' . e($pastel_proxima) : ''; ?>"><?php echo e($area_proxima); ?></span>
+                            </div>
+                            <?php if ($data_proxima !== ''): ?>
+                                <span class="cartao__meta">Atualizada em <?php echo e($data_proxima); ?></span>
+                            <?php endif; ?>
+                        </div>
+
+                        <h3 class="cartao__titulo">
+                            <a href="<?php echo e($url('trilhas/ver.php?id=' . (int) $proxima['id'])); ?>"><?php echo e($proxima['titulo']); ?></a>
+                        </h3>
+                        <p class="cartao__descricao"><?php echo e((string) $proxima['descricao']); ?></p>
+
+                        <p class="cartao__progresso"><?php echo e($proxima['concluidas'] . ' de ' . $proxima['total'] . ' — ' . $pct_proxima . '%'); ?></p>
+                        <progress
+                            class="progresso<?php echo $pct_proxima >= 100 ? ' progresso--concluido' : ''; ?>"
+                            value="<?php echo (int) $pct_proxima; ?>"
+                            max="100"
+                            aria-label="Progresso da trilha <?php echo e($proxima['titulo']); ?>"
+                        ><?php echo (int) $pct_proxima; ?>%</progress>
+
+                        <div class="cartao__acoes">
+                            <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/ver.php?id=' . (int) $proxima['id'])); ?>">Abrir</a>
+                        </div>
+                    </article>
+                <?php endif; ?>
+            </div>
+        </section>
+    <?php endif; ?>
 </div>
 <?php require __DIR__ . '/includes/footer.php'; ?>

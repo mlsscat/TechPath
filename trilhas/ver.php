@@ -5,14 +5,15 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require __DIR__ . '/../includes/functions.php';
 
 /*
  * T7 — Detalhe da trilha (DESIGN.md §7.4/§7.5/§7.12/§7.13/§7.14/§7.19,
  * NAVEGACAO.md §4).
  *
  * Lê a trilha e as atividades do banco. A usuária vê apenas as próprias
- * trilhas ou uma trilha modelo; o progresso é calculado pelas atividades
- * concluídas.
+ * trilhas ou uma trilha modelo; o progresso vem de calcular_progresso(),
+ * que usa as atividades concluídas.
  */
 
 if (!function_exists('e')) {
@@ -65,20 +66,16 @@ if ($id === false || $id === null || $id <= 0) {
             $consulta->execute(['id' => $id]);
             $atividades = $consulta->fetchAll();
 
-            $total = count($atividades);
+            $progresso = calcular_progresso($id, $pdo);
+            $total = $progresso['total'];
+            $concluidas = $progresso['concluidas'];
+            $percentual = $progresso['pct'];
 
             foreach ($atividades as $atividade) {
-                if ($atividade['status'] === 'concluida') {
-                    $concluidas++;
-                } elseif ($proxima_id === null) {
+                if ($atividade['status'] !== 'concluida' && $proxima_id === null) {
                     $proxima_id = (int) $atividade['id'];
                 }
             }
-
-            $percentual = $total > 0
-                ? (int) round(($concluidas / $total) * 100)
-                : 0;
-            $percentual = max(0, min(100, $percentual));
         }
     } catch (PDOException $erro) {
         error_log('Falha ao carregar trilha: ' . $erro->getMessage());
