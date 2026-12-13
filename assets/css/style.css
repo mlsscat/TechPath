@@ -286,6 +286,10 @@ summary:focus-visible,
     letter-spacing: 0.02em;
 }
 
+.momento__titulo {
+    margin-left: var(--esp-2);
+}
+
 .cabecalho__nav {
     display: none;
 }

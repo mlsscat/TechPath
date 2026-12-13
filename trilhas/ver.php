@@ -508,7 +508,7 @@ require __DIR__ . '/../includes/header.php';
                 <?php if ($total > 0 && $concluidas >= $total): ?>
                     <section class="momento" role="status" aria-labelledby="momento-trilha">
                         <span aria-hidden="true">✓</span>
-                        <p id="momento-trilha">Trilha concluída. Você terminou <strong><?php echo e($trilha['titulo']); ?></strong>.</p>
+                        <p id="momento-trilha">Trilha concluída. Você terminou <strong class="momento__titulo"><?php echo e($trilha['titulo']); ?></strong>.</p>
                     </section>
                 <?php endif; ?>
 
