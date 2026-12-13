@@ -4,14 +4,15 @@ declare(strict_types=1);
 require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
+require __DIR__ . '/../includes/db.php';
+
 /*
  * T7 — Detalhe da trilha (DESIGN.md §7.4/§7.5/§7.12/§7.13/§7.14/§7.19,
  * NAVEGACAO.md §4).
  *
- * Tela visual com dados de exemplo fixos. A persistência entra na Fase 4 do
- * PLANO.md; até lá, esta página valida o cabeçalho de progresso, o caminho
- * com marcadores, as ações por atividade e o selo de origem por IA. A
- * confirmação e o token CSRF das ações entram junto com a persistência.
+ * Lê a trilha e as atividades do banco. A usuária vê apenas as próprias
+ * trilhas ou uma trilha modelo; o progresso é calculado pelas atividades
+ * concluídas.
  */
 
 if (!function_exists('e')) {
@@ -21,89 +22,107 @@ if (!function_exists('e')) {
     }
 }
 
-$trilha = [
-    'id' => 1,
-    'titulo' => 'Fundamentos de Web',
-    'area' => 'Frontend',
-    'pastel' => 'rosa',
-    'descricao' => 'HTML, CSS e o primeiro JavaScript para construir suas primeiras páginas com clareza.',
-];
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+$trilha = null;
+$atividades = [];
+$erro_trilha = '';
 
-$atividades = [
-    [
-        'id' => 11,
-        'titulo' => 'HTML básico',
-        'material' => 'https://developer.mozilla.org/pt-BR/docs/Web/HTML',
-        'status' => 'concluida',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 12,
-        'titulo' => 'CSS: layout e responsividade',
-        'material' => 'https://developer.mozilla.org/pt-BR/docs/Web/CSS',
-        'status' => 'concluida',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 13,
-        'titulo' => 'Lógica com JavaScript',
-        'material' => 'https://developer.mozilla.org/pt-BR/docs/Web/JavaScript',
-        'status' => 'concluida',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 14,
-        'titulo' => 'JavaScript: DOM',
-        'material' => '',
-        'status' => 'pendente',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 15,
-        'titulo' => 'Publicar seu primeiro site',
-        'material' => 'https://pages.github.com/',
-        'status' => 'pendente',
-        'origem_ia' => true,
-    ],
-    [
-        'id' => 16,
-        'titulo' => 'Formulários e validação',
-        'material' => 'https://developer.mozilla.org/pt-BR/docs/Learn/Forms',
-        'status' => 'pendente',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 17,
-        'titulo' => 'Consumo de APIs',
-        'material' => 'https://developer.mozilla.org/pt-BR/docs/Web/API/Fetch_API',
-        'status' => 'pendente',
-        'origem_ia' => false,
-    ],
-    [
-        'id' => 18,
-        'titulo' => 'Projeto final',
-        'material' => '',
-        'status' => 'pendente',
-        'origem_ia' => false,
-    ],
-];
-
-$total = count($atividades);
+$total = 0;
 $concluidas = 0;
 $proxima_id = null;
+$percentual = 0;
 
-foreach ($atividades as $atividade) {
-    if ($atividade['status'] === 'concluida') {
-        $concluidas++;
-    } elseif ($proxima_id === null) {
-        $proxima_id = $atividade['id'];
+if ($id === false || $id === null || $id <= 0) {
+    http_response_code(404);
+} else {
+    try {
+        $consulta = $pdo->prepare(
+            'SELECT t.id, t.titulo, t.descricao, t.area_id, t.is_template, ' .
+            'a.nome AS area_nome ' .
+            'FROM trails t ' .
+            'LEFT JOIN areas a ON a.id = t.area_id ' .
+            'WHERE t.id = :id ' .
+            'AND (t.user_id = :user_id OR t.is_template = 1) ' .
+            'LIMIT 1'
+        );
+        $consulta->execute([
+            'id' => $id,
+            'user_id' => (int) $_SESSION['user_id'],
+        ]);
+        $registro = $consulta->fetch();
+
+        if ($registro === false) {
+            http_response_code(404);
+        } else {
+            $trilha = $registro;
+
+            $consulta = $pdo->prepare(
+                'SELECT id, titulo, link, status, ordem, origem_ia ' .
+                'FROM activities ' .
+                'WHERE trail_id = :id ' .
+                'ORDER BY ordem ASC, id ASC'
+            );
+            $consulta->execute(['id' => $id]);
+            $atividades = $consulta->fetchAll();
+
+            $total = count($atividades);
+
+            foreach ($atividades as $atividade) {
+                if ($atividade['status'] === 'concluida') {
+                    $concluidas++;
+                } elseif ($proxima_id === null) {
+                    $proxima_id = (int) $atividade['id'];
+                }
+            }
+
+            $percentual = $total > 0
+                ? (int) round(($concluidas / $total) * 100)
+                : 0;
+            $percentual = max(0, min(100, $percentual));
+        }
+    } catch (PDOException $erro) {
+        error_log('Falha ao carregar trilha: ' . $erro->getMessage());
+        http_response_code(500);
+        $erro_trilha = 'Não foi possível carregar a trilha. Tente novamente.';
     }
 }
 
-$percentual = $total > 0 ? (int) round(($concluidas / $total) * 100) : 0;
-$percentual = max(0, min(100, $percentual));
+$area_nome = 'Sem área';
+$pastel = null;
 
-$titulo_pagina = $trilha['titulo'];
+if ($trilha !== null) {
+    $area_nome = isset($trilha['area_nome'])
+        ? trim((string) $trilha['area_nome'])
+        : '';
+
+    if ($area_nome === '') {
+        $area_nome = 'Sem área';
+    }
+
+    $pastel_por_area = [
+        'Frontend' => 'rosa',
+        'Backend' => 'ceu',
+        'Dados' => 'manteiga',
+        'Design' => 'menta',
+        'UX/UI Design' => 'menta',
+        'Segurança' => 'pessego',
+        'Mobile' => 'rosa',
+    ];
+
+    if (isset($pastel_por_area[$area_nome])) {
+        $pastel = $pastel_por_area[$area_nome];
+    } elseif ((int) $trilha['area_id'] > 0) {
+        $pastels = ['rosa', 'ceu', 'manteiga', 'menta', 'pessego'];
+        $pastel = $pastels[((int) $trilha['area_id'] - 1) % count($pastels)];
+    }
+}
+
+$flash = isset($_SESSION['flash']) && is_string($_SESSION['flash'])
+    ? trim((string) $_SESSION['flash'])
+    : '';
+unset($_SESSION['flash']);
+
+$titulo_pagina = $trilha !== null ? $trilha['titulo'] : 'Trilha não encontrada';
 $pagina_ativa = 'trilhas';
 require __DIR__ . '/../includes/header.php';
 ?>
@@ -453,115 +472,139 @@ require __DIR__ . '/../includes/header.php';
 <div class="container">
     <a class="voltar" href="<?php echo e($url('trilhas/index.php')); ?>">← Trilhas</a>
 
-    <div class="alerta alerta--sucesso alerta--flash" role="status">
-        <span aria-hidden="true">✓</span>
-        <span>Progresso atualizado.</span>
-    </div>
-
-    <article class="detalhe-trilha" aria-labelledby="titulo-trilha">
-        <div class="detalhe-trilha__principal">
-            <header class="detalhe-trilha__cabecalho">
-                <span class="badge badge--<?php echo e($trilha['pastel']); ?>"><?php echo e($trilha['area']); ?></span>
-                <h1 class="detalhe-trilha__titulo" id="titulo-trilha"><?php echo e($trilha['titulo']); ?></h1>
-                <p class="detalhe-trilha__descricao"><?php echo e($trilha['descricao']); ?></p>
-            </header>
-
-            <div class="detalhe-trilha__progresso">
-                <p class="progresso__texto"><?php echo e($concluidas . ' de ' . $total . ' concluídas — ' . $percentual . '%'); ?></p>
-                <progress
-                    class="progresso<?php echo $percentual >= 100 ? ' progresso--concluido' : ''; ?>"
-                    value="<?php echo (int) $percentual; ?>"
-                    max="100"
-                    aria-label="Progresso da trilha <?php echo e($trilha['titulo']); ?>"
-                ><?php echo (int) $percentual; ?>%</progress>
-            </div>
-
-            <?php if ($total > 0 && $concluidas >= $total): ?>
-                <section class="momento" role="status" aria-labelledby="momento-trilha">
-                    <span aria-hidden="true">✓</span>
-                    <p id="momento-trilha">Trilha concluída. Você terminou <strong><?php echo e($trilha['titulo']); ?></strong>.</p>
-                </section>
-            <?php endif; ?>
-
-            <a class="btn btn--primario detalhe-trilha__adicionar" href="<?php echo e($url('atividades/criar.php?trilha=' . (int) $trilha['id'])); ?>">Adicionar atividade</a>
-
-            <h2 class="visualmente-oculto">Atividades da trilha</h2>
-
-            <ul class="caminho" role="list">
-                <?php foreach ($atividades as $atividade): ?>
-                    <?php
-                    $concluida = $atividade['status'] === 'concluida';
-                    $proxima = !$concluida && $atividade['id'] === $proxima_id;
-                    $classes = 'item-lista caminho__item';
-
-                    if ($concluida) {
-                        $classes .= ' caminho__item--concluida';
-                    } elseif ($proxima) {
-                        $classes .= ' caminho__item--proxima';
-                    }
-                    ?>
-                    <li class="<?php echo e($classes); ?>" role="listitem">
-                        <span class="caminho__marcador" aria-hidden="true"></span>
-
-                        <div class="item-lista__corpo">
-                            <div class="item-lista__titulo-linha">
-                                <h3 class="item-lista__titulo"><?php echo e($atividade['titulo']); ?></h3>
-
-                                <?php if (!empty($atividade['origem_ia'])): ?>
-                                    <span class="origem-ia" aria-label="Sugerida por IA">IA</span>
-                                <?php endif; ?>
-
-                                <span class="badge <?php echo $concluida ? 'badge--concluida' : 'badge--pendente'; ?> item-lista__status"><?php echo $concluida ? 'Concluída' : 'Pendente'; ?></span>
-                            </div>
-
-                            <p class="item-lista__meta">
-                                <?php if ($concluida): ?>
-                                    <span>Concluída</span>
-                                <?php elseif ($proxima): ?>
-                                    <span class="item-lista__estado--proxima">Próxima</span>
-                                <?php else: ?>
-                                    <span>Pendente</span>
-                                <?php endif; ?>
-                                <span aria-hidden="true">·</span>
-                                <?php if ($atividade['material'] !== ''): ?>
-                                    <a href="<?php echo e($atividade['material']); ?>">material ↗</a>
-                                <?php else: ?>
-                                    <span>adicionar material</span>
-                                <?php endif; ?>
-                            </p>
-
-                            <div class="item-lista__acoes">
-                                <form action="<?php echo e($url('atividades/concluir.php')); ?>" method="post">
-                                    <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
-                                    <button class="btn btn--discreto btn--compacto" type="submit"><?php echo $concluida ? 'Reabrir' : 'Concluir'; ?></button>
-                                </form>
-
-                                <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/editar.php?id=' . (int) $atividade['id'])); ?>">Editar</a>
-
-                                <form action="<?php echo e($url('atividades/excluir.php')); ?>" method="post">
-                                    <input type="hidden" name="id" value="<?php echo (int) $atividade['id']; ?>">
-                                    <button class="btn btn--discreto btn--compacto item-lista__excluir" type="submit">Excluir</button>
-                                </form>
-                            </div>
-                        </div>
-                    </li>
-                <?php endforeach; ?>
-            </ul>
+    <?php if ($flash !== ''): ?>
+        <div class="alerta alerta--sucesso alerta--flash" role="status">
+            <span aria-hidden="true">✓</span>
+            <span><?php echo e($flash); ?></span>
         </div>
+    <?php endif; ?>
 
-        <aside class="detalhe-trilha__acoes" aria-labelledby="titulo-acoes-trilha">
-            <h2 class="visualmente-oculto" id="titulo-acoes-trilha">Ações da trilha</h2>
+    <?php if ($erro_trilha !== ''): ?>
+        <div class="alerta alerta--erro" role="alert">
+            <?php echo e($erro_trilha); ?>
+        </div>
+    <?php elseif ($trilha === null): ?>
+        <section class="detalhe-trilha__cabecalho" aria-labelledby="titulo-trilha-nao-encontrada">
+            <h1 class="detalhe-trilha__titulo" id="titulo-trilha-nao-encontrada">Trilha não encontrada</h1>
+            <p class="detalhe-trilha__descricao">Esta trilha não existe ou você não tem acesso a ela.</p>
+            <p><a class="btn btn--secundario" href="<?php echo e($url('trilhas/index.php')); ?>">Voltar para trilhas</a></p>
+        </section>
+    <?php else: ?>
+        <article class="detalhe-trilha" aria-labelledby="titulo-trilha">
+            <div class="detalhe-trilha__principal">
+                <header class="detalhe-trilha__cabecalho">
+                    <span class="badge<?php echo $pastel !== null ? ' badge--' . e($pastel) : ''; ?>"><?php echo e($area_nome); ?></span>
+                    <h1 class="detalhe-trilha__titulo" id="titulo-trilha"><?php echo e($trilha['titulo']); ?></h1>
+                    <p class="detalhe-trilha__descricao"><?php echo e((string) $trilha['descricao']); ?></p>
+                </header>
 
-            <div class="acoes-trilha">
-                <a class="btn btn--secundario" href="<?php echo e($url('trilhas/editar.php?id=' . (int) $trilha['id'])); ?>">Editar trilha</a>
-                <a class="btn btn--secundario" href="<?php echo e($url('ia/solicitar.php?trilha=' . (int) $trilha['id'])); ?>">Sugerir com IA</a>
+                <div class="detalhe-trilha__progresso">
+                    <p class="progresso__texto"><?php echo e($concluidas . ' de ' . $total . ' concluídas — ' . $percentual . '%'); ?></p>
+                    <progress
+                        class="progresso<?php echo $percentual >= 100 ? ' progresso--concluido' : ''; ?>"
+                        value="<?php echo (int) $percentual; ?>"
+                        max="100"
+                        aria-label="Progresso da trilha <?php echo e($trilha['titulo']); ?>"
+                    ><?php echo (int) $percentual; ?>%</progress>
+                </div>
 
-                <form class="acoes-trilha__perigo" action="<?php echo e($url('trilhas/excluir.php')); ?>" method="post">
-                    <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
-                    <button class="btn btn--perigo" type="submit">Excluir trilha</button>
-                </form>
+                <?php if ($total > 0 && $concluidas >= $total): ?>
+                    <section class="momento" role="status" aria-labelledby="momento-trilha">
+                        <span aria-hidden="true">✓</span>
+                        <p id="momento-trilha">Trilha concluída. Você terminou <strong><?php echo e($trilha['titulo']); ?></strong>.</p>
+                    </section>
+                <?php endif; ?>
+
+                <?php if ($total > 0): ?>
+                    <a class="btn btn--primario detalhe-trilha__adicionar" href="<?php echo e($url('atividades/criar.php?trail_id=' . (int) $trilha['id'])); ?>">Adicionar atividade</a>
+                <?php endif; ?>
+
+                <?php if ($total === 0): ?>
+                    <div class="alerta alerta--info" role="status">
+                        <div>
+                            <p>Esta trilha ainda não tem atividades.</p>
+                            <p><a class="btn btn--primario" href="<?php echo e($url('atividades/criar.php?trail_id=' . (int) $trilha['id'])); ?>">Adicionar atividade</a></p>
+                        </div>
+                    </div>
+                <?php else: ?>
+                    <h2 class="visualmente-oculto">Atividades da trilha</h2>
+
+                    <ul class="caminho" role="list">
+                        <?php foreach ($atividades as $atividade): ?>
+                            <?php
+                            $concluida = $atividade['status'] === 'concluida';
+                            $proxima = !$concluida && (int) $atividade['id'] === $proxima_id;
+                            $classes = 'item-lista caminho__item';
+
+                            if ($concluida) {
+                                $classes .= ' caminho__item--concluida';
+                            } elseif ($proxima) {
+                                $classes .= ' caminho__item--proxima';
+                            }
+
+                            $link_atividade = isset($atividade['link'])
+                                ? trim((string) $atividade['link'])
+                                : '';
+                            $texto_status = $concluida
+                                ? 'Concluída'
+                                : ($proxima ? 'Próxima' : 'Pendente');
+                            ?>
+                            <li class="<?php echo e($classes); ?>" role="listitem">
+                                <span class="caminho__marcador" aria-hidden="true"></span>
+
+                                <div class="item-lista__corpo">
+                                    <div class="item-lista__titulo-linha">
+                                        <h3 class="item-lista__titulo"><?php echo e($atividade['titulo']); ?></h3>
+
+                                        <?php if ((int) $atividade['origem_ia'] === 1): ?>
+                                            <span class="origem-ia" aria-label="Sugerida por IA">IA</span>
+                                        <?php endif; ?>
+
+                                        <span class="badge <?php echo $concluida ? 'badge--concluida' : 'badge--pendente'; ?> item-lista__status"><?php echo e($texto_status); ?></span>
+                                    </div>
+
+                                    <p class="item-lista__meta">
+                                        <span<?php echo $proxima ? ' class="item-lista__estado--proxima"' : ''; ?>><?php echo e($texto_status); ?></span>
+                                        <span aria-hidden="true">·</span>
+                                        <?php if ($link_atividade !== ''): ?>
+                                            <a href="<?php echo e($link_atividade); ?>" target="_blank" rel="noopener noreferrer">material ↗</a>
+                                        <?php else: ?>
+                                            <span>adicionar material</span>
+                                        <?php endif; ?>
+                                    </p>
+
+                                    <div class="item-lista__acoes">
+                                        <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/concluir.php?id=' . (int) $atividade['id'])); ?>"><?php echo $concluida ? 'Reabrir' : 'Concluir'; ?></a>
+
+                                        <a class="btn btn--discreto btn--compacto" href="<?php echo e($url('atividades/editar.php?id=' . (int) $atividade['id'])); ?>">Editar</a>
+
+                                        <a class="btn btn--discreto btn--compacto item-lista__excluir" href="<?php echo e($url('atividades/excluir.php?id=' . (int) $atividade['id'])); ?>">Excluir</a>
+                                    </div>
+                                </div>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             </div>
-        </aside>
-    </article>
+
+            <aside class="detalhe-trilha__acoes" aria-labelledby="titulo-acoes-trilha">
+                <h2 class="visualmente-oculto" id="titulo-acoes-trilha">Ações da trilha</h2>
+
+                <div class="acoes-trilha">
+                    <?php if (!empty($trilha['is_template'])): ?>
+                        <a class="btn btn--primario" href="<?php echo e($url('trilhas/personalizar.php?id=' . (int) $trilha['id'])); ?>">Personalizar</a>
+                    <?php else: ?>
+                        <a class="btn btn--secundario" href="<?php echo e($url('trilhas/editar.php?id=' . (int) $trilha['id'])); ?>">Editar trilha</a>
+                        <a class="btn btn--secundario" href="<?php echo e($url('ia/solicitar.php?trilha=' . (int) $trilha['id'])); ?>">Sugerir com IA</a>
+
+                        <form class="acoes-trilha__perigo" action="<?php echo e($url('trilhas/excluir.php')); ?>" method="post">
+                            <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
+                            <button class="btn btn--perigo" type="submit">Excluir trilha</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </aside>
+        </article>
+    <?php endif; ?>
 </div>
 <?php require __DIR__ . '/../includes/footer.php'; ?>
