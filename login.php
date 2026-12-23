@@ -110,6 +110,10 @@ unset($_SESSION['flash']);
             </form>
 
             <p class="auth__alternativa">
+                <a class="auth__link" href="recuperar-senha.php">Esqueci minha senha</a>
+            </p>
+
+            <p class="auth__alternativa">
                 <a class="auth__link" href="cadastro.php">Não tem conta? Criar conta</a>
             </p>
         </div>
