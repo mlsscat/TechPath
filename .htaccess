@@ -1,9 +1,8 @@
 RewriteEngine On
 
 # Bloquear acesso direto a pastas sensíveis (funciona em subdiretório)
-RewriteCond %{REQUEST_URI} ^/includes/ [OR]
-RewriteCond %{REQUEST_URI} ^/database/
-RewriteRule ^ - [F,L]
+RewriteRule ^includes(/|$) - [F,L]
+RewriteRule ^database(/|$) - [F,L]
 
 # Bloquear arquivos sensíveis por extensão
 <FilesMatch "\.(env|md|sql|log)$">
@@ -16,3 +15,4 @@ Options -Indexes
 # Página de erro amigável (T15)
 # Se o projeto for servido em subpasta, ajuste o caminho abaixo.
 ErrorDocument 404 /erro.php
+
