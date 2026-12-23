@@ -15,6 +15,8 @@ estão em `DESIGN.md`.
 | # | Tela | Arquivo | Acesso | Objetivo |
 |---|------|---------|--------|----------|
 | T1 | Login | `login.php` | Visitante | Entrar na conta |
+| T1.1 | Recuperar senha | `recuperar-senha.php` | Visitante | Solicitar link de redefinição |
+| T1.2 | Redefinir senha | `redefinir-senha.php?token=` | Visitante | Definir nova senha |
 | T2 | Cadastro | `cadastro.php` | Visitante | Criar conta |
 | T3 | Áreas | `areas/index.php` | Público | Descobrir áreas da tecnologia |
 | T4 | Detalhe da área | `areas/ver.php?id=` | Público | Conhecer uma área |
@@ -100,6 +102,8 @@ Header (sempre): logo → Painel · Áreas · Trilhas · Sair
 ### Fluxos secundários
 
 - **Cadastro:** formulário → sucesso → login com mensagem "Conta criada!".
+- **Recuperação de senha:** login → "Esqueci minha senha" → link exibido
+  na tela (caráter acadêmico, sem e-mail) → nova senha → login.
 - **Personalizar modelo:** modelo → confirmação → cópia editável.
 - **Excluir:** sempre pede confirmação e nunca é link GET.
 - **Sessão expirada:** qualquer rota protegida → login com aviso.
@@ -181,10 +185,11 @@ fechável e tom positivo. Depois de POST bem-sucedido, sempre redirecionar
 | Senha | `password`, `autocomplete="current-password"` | obrigatório |
 
 **Botões:** "Entrar" (primário, largura total no celular); link "Criar
-conta"; link "Voltar para o início" (opcional).
+conta"; link "Esqueci minha senha"; link "Voltar para o início"
+(opcional).
 
 **Mensagens:** erro genérico de credenciais; aviso de sessão expirada;
-sucesso de cadastro.
+sucesso de cadastro; sucesso de redefinição de senha.
 
 **Estados**
 
@@ -214,6 +219,69 @@ sucesso de cadastro.
 │ Não tem conta? Criar     │
 └──────────────────────────┘
 ```
+
+### T1.1 — Recuperar senha (`recuperar-senha.php`)
+
+**Quando aparece:** ao clicar em "Esqueci minha senha" em T1.
+
+**Campos**
+
+| Campo | Tipo | Regras |
+|-------|------|--------|
+| E-mail | `email`, `autocomplete="email"` | obrigatório, formato válido |
+
+**Botões:** "Gerar link de redefinição" (primário); links "Pedir outro
+link" (após gerar) e "Voltar para o login".
+
+**Mensagens:** link gerado com aviso "Ambiente acadêmico: o TechPath não
+envia e-mails. Este link é exibido apenas nesta tela, vale por 1 hora e
+só pode ser usado uma vez."; e-mail inexistente mostra mensagem genérica
+"Se o e-mail estiver cadastrado, geramos um link de redefinição de senha."
+sem exibir link; "Informe um e-mail válido.".
+
+**Estados**
+
+- **Carregando:** não se aplica.
+- **Lista vazia:** não se aplica.
+- **Sucesso:** e-mail cadastrado gera token de 1 hora e exibe o link na
+  própria tela (limitação acadêmica: o projeto não tem SMTP nem serviço
+  externo de e-mail).
+- **E-mail inexistente:** mensagem genérica sem link.
+- **Erro:** CSRF inválido mostra "Sessão expirada. Tente novamente.".
+
+### T1.2 — Redefinir senha (`redefinir-senha.php?token=`)
+
+**Quando aparece:** ao abrir o link gerado em T1.1.
+
+**Campos**
+
+| Campo | Tipo | Regras |
+|-------|------|--------|
+| Nova senha | `password`, `autocomplete="new-password"` | obrigatório, mínimo 8 caracteres |
+| Confirmar nova senha | `password`, `autocomplete="new-password"` | obrigatório, igual à nova senha |
+
+**Token:** vem no link e é preservado em campo oculto; é armazenado
+apenas como hash SHA-256, expira em 1 hora e é invalidado após o uso.
+
+**Botões:** "Salvar nova senha" (primário); links "Solicitar novo link" e
+"Voltar para o login".
+
+**Mensagens:** "A senha precisa ter pelo menos 8 caracteres."; "As senhas
+não coincidem."; "Link inválido ou expirado. Solicite um novo link de
+redefinição."; sucesso redireciona ao login com "Senha redefinida! Entre
+com a nova senha.".
+
+**Estados**
+
+- **Carregando:** não se aplica.
+- **Lista vazia:** não se aplica.
+- **Sucesso:** atualiza o hash da senha, invalida o token e redireciona
+  para T1.
+- **Token inválido, expirado ou usado:** faixa de erro e link para T1.1,
+  sem formulário.
+- **Erro de validação:** erros inline nos campos, mantendo o token válido
+  no formulário.
+- **Erro:** CSRF inválido mostra "Sessão expirada. Tente novamente.".
 
 ### T2 — Cadastro (`cadastro.php`)
 

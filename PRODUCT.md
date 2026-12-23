@@ -26,7 +26,9 @@ login para acessar e organizar minhas próprias informações.
 **Critérios de aceitação:** - Deve ser possível criar uma conta com os
 dados necessários. - O sistema deve permitir login e logout. - Cada
 usuária deve acessar somente seus próprios dados. - As senhas devem ser
-armazenadas de forma protegida.
+armazenadas de forma protegida. - Deve ser possível recuperar a senha por
+um link de redefinição; sem servidor de e-mail, o link é exibido na
+própria tela em caráter acadêmico, com validade de 1 hora e uso único.
 
 ### F2 --- Exploração das áreas da tecnologia
 
@@ -119,7 +121,9 @@ própria de cursos ou aulas. - Aplicativo mobile nativo.
 
 Poderão ser avaliados futuramente: - Ampliação do catálogo de áreas e
 das trilhas iniciais. - Novas formas de acompanhamento da
-aprendizagem. - Melhorias nas sugestões da inteligência artificial.
+aprendizagem. - Melhorias nas sugestões da inteligência artificial. -
+Envio real de e-mail para recuperação de senha (no MVP acadêmico o link é
+exibido na própria tela).
 
 ## 6. Características gerais
 

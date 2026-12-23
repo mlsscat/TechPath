@@ -23,6 +23,8 @@ meu_projeto_LabD/
 ├── login.php               # formulário + processamento do login
 ├── logout.php              # encerra a sessão
 ├── cadastro.php            # criação de conta
+├── recuperar-senha.php     # solicita link de redefinição de senha
+├── redefinir-senha.php     # redefine a senha usando token do link
 ├── painel.php              # resumo de trilhas e progresso
 ├── erro.php                # página de erro (T15: 403/404/500)
 │
@@ -68,7 +70,8 @@ meu_projeto_LabD/
 │   │   ├── 003_criar_trails.sql
 │   │   ├── 004_criar_activities.sql
 │   │   ├── 005_seed_areas_e_modelo.sql
-│   │   └── 006_adicionar_secoes_areas.sql
+│   │   ├── 006_adicionar_secoes_areas.sql
+│   │   └── 007_criar_password_resets.sql
 │   └── migrate.php         # aplica migrations pendentes
 │
 ├── .env                    # NÃO versionado (segredos)
@@ -188,6 +191,17 @@ futura.
 - [x] **1.7 Implementar token CSRF nos formulários (helper em
       `functions.php`) e validar em todos os POSTs.
   - Verificar: enviar formulário sem token é recusado.
+- [x] **1.8 Criar `database/migrations/007_criar_password_resets.sql` e a
+      classe `includes/classes/RecuperacaoSenha.php` com token aleatório,
+      hash SHA-256, validade de 1 hora, uso único e invalidação após uso.
+  - Verificar: rodar `php database/migrate.php` duas vezes não reaplica a
+      migration; token expirado e token já usado são recusados.
+- [x] **1.9 Criar `recuperar-senha.php` e `redefinir-senha.php`, com link
+      "Esqueci minha senha" em `login.php`; sem servidor de e-mail, o link
+      é exibido na própria tela com aviso de ambiente acadêmico.
+  - Verificar: solicitar link para e-mail cadastrado, redefinir a senha e
+      entrar com a nova; e-mail inexistente mostra mensagem genérica sem
+      revelar cadastro.
 
 ### Fase 2 — F2: catálogo de áreas
 

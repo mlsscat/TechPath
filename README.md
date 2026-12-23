@@ -32,6 +32,7 @@ problema, não como prova ou conclusão estatística.
 | Funcionalidade | O que faz |
 |---|---|
 | Cadastro e login | Cria a conta com nome, e-mail e senha, autentica com `password_hash()`/`password_verify()`, permite logout e protege as páginas internas. |
+| Recuperação de senha | Solicita um link de redefinição pelo e-mail cadastrado; como o projeto não tem servidor de e-mail, o link é exibido na própria tela (caráter acadêmico), vale por 1 hora e só pode ser usado uma vez. |
 | Catálogo de áreas | Lista áreas da tecnologia e abre o detalhe de cada uma com o que é, onde atuar, conhecimentos, exemplos práticos e por onde começar. |
 | Trilhas | Exibe trilhas modelo (somente leitura), permite personalizar um modelo sem alterar o original e criar, editar e excluir trilhas próprias. |
 | Atividades | Permite adicionar, editar, excluir e concluir/reabrir atividades vinculadas a uma trilha, com link opcional de material. |
@@ -172,6 +173,8 @@ meu_projeto_LabD/
 ├── login.php                # login da usuária
 ├── logout.php               # encerra a sessão via POST
 ├── cadastro.php             # cria a conta
+├── recuperar-senha.php      # solicita link de redefinição de senha
+├── redefinir-senha.php      # redefine a senha usando token do link
 ├── painel.php               # resumo de trilhas e progresso
 ├── erro.php                 # página de erro (no momento, 404)
 │
@@ -204,7 +207,7 @@ meu_projeto_LabD/
 │   ├── functions.php        # apoio compartilhado (domínio nas classes)
 │   ├── header.php           # topo, menu e abertura do main
 │   ├── footer.php           # rodapé, scripts e fechamento do HTML
-│   └── classes/             # classes Database, Usuario, Area, Trilha e Atividade
+│   └── classes/             # classes Database, Usuario, Area, Trilha, Atividade e RecuperacaoSenha
 │
 ├── assets/
 │   ├── css/style.css        # estilo próprio do TechPath
@@ -214,7 +217,7 @@ meu_projeto_LabD/
 │   └── img/                 # favicons, logotipo e ilustrações
 │
 ├── database/
-│   ├── migrations/          # migrations SQL numeradas (001 a 006)
+│   ├── migrations/          # migrations SQL numeradas (001 a 007)
 │   └── migrate.php          # executor de migrations pendentes
 │
 ├── .env.example             # modelo do .env, sem valores reais
@@ -244,16 +247,19 @@ O banco usa engine InnoDB, charset `utf8mb4` e collation
 | `areas` | Catálogo de áreas de tecnologia, com slug, descrição, conteúdo e as cinco seções de detalhe (`o_que_e`, `onde_atuar`, `conhecimentos`, `exemplos_praticos`, `por_onde_comecar`). |
 | `trails` | Trilhas das usuárias e trilhas modelo (`is_template`), com área opcional. |
 | `activities` | Atividades de cada trilha, com status `pendente`/`concluida`, link opcional, ordem e origem IA. |
+| `password_resets` | Tokens de recuperação de senha: `user_id`, `token_hash` (SHA-256), `expira_em`, `usado_em` e `created_at`. |
 | `migrations` | Controle interno do executor: nome do arquivo aplicado e data. |
 
 As chaves estrangeiras são explícitas: trilhas de uma usuária usam
 `ON DELETE CASCADE`; activities de uma trilha usam `ON DELETE CASCADE`; a
-área de uma trilha usa `ON DELETE SET NULL`. Senhas nunca são gravadas em
-texto puro: apenas o hash gerado por `password_hash()`.
+área de uma trilha usa `ON DELETE SET NULL`; tokens de recuperação usam
+`ON DELETE CASCADE` com `users`. Senhas nunca são gravadas em texto puro:
+apenas o hash gerado por `password_hash()`. Tokens de recuperação também
+não são gravados em texto puro: apenas o hash SHA-256.
 
 As alterações de estrutura ficam exclusivamente em
 `database/migrations/`, em arquivos SQL numerados (`001_criar_users.sql` a
-`006_adicionar_secoes_areas.sql`). Não existe `schema.sql` nem `seed.sql`.
+`007_criar_password_resets.sql`). Não existe `schema.sql` nem `seed.sql`.
 
 Para recriar o banco do zero em um ambiente de teste:
 
@@ -339,6 +345,11 @@ Criar duas contas de teste, A e B, e confirmar:
   `ENT_QUOTES` e UTF-8) ou pelo escape equivalente.
 - **Senhas:** são armazenadas apenas com `password_hash()` e verificadas com
   `password_verify()`; nunca em texto puro.
+- **Recuperação de senha:** gera token aleatório de 32 bytes (exibido uma
+  única vez na tela), guarda apenas o hash SHA-256 em `password_resets`,
+  expira em 1 hora, é invalidado após o uso e exige CSRF na redefinição.
+  Como o projeto não tem SMTP nem serviço externo, o link aparece na própria
+  tela com aviso de ambiente acadêmico; logs não registram token nem senha.
 - **Sessão:** o login regenera o id com `session_regenerate_id(true)`; o
   cookie de sessão é `httponly` e `SameSite=Lax`, e o logout limpa a sessão
   e o cookie.
@@ -485,7 +496,7 @@ Checklist de produção:
 | Fase | Status | Observação |
 |---|---|---|
 | Fase 0 — Base do projeto | Concluída | Estrutura, configuração, banco, migrations, layout e bloqueios. |
-| Fase 1 — Cadastro e autenticação | Concluída | Cadastro, login, logout, sessão e CSRF. |
+| Fase 1 — Cadastro e autenticação | Concluída | Cadastro, login, logout, sessão, CSRF e recuperação de senha acadêmica. |
 | Fase 2 — Catálogo de áreas | Concluída | Lista e detalhe das áreas do seed. |
 | Fase 3 — Trilhas | Concluída | Trilhas próprias, modelos, personalização e exclusão. |
 | Fase 4 — Atividades | Concluída | CRUD de atividades, link validado e status. |
