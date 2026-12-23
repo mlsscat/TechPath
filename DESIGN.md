@@ -138,9 +138,11 @@ semânticas.
 ```css
 /* Nota de uso: --cor-ia-clara (#ede9fe) é a MESMA cor de
    --cor-lavanda-clara. Isso é intencional: lavanda é sinal
-   funcional de IA (ver 3.3). Fora dos contextos de IA
-   (T13/T14 e badge .origem-ia em T7), use --cor-pessego-claro
-   (#ffedd5) como pastel de assinatura. */
+   funcional de IA real (ver 3.3), usado na T14 e no badge
+   .origem-ia da T7. O aviso do Assistente acadêmico (T13)
+   não usa lavanda: fica em --cor-ceu-clara com --cor-texto.
+   Fora dos contextos de IA, use --cor-pessego-claro (#ffedd5)
+   como pastel de assinatura. */
 ```
 
 **Regra de conquista:** `--cor-conquista` aparece **somente** em: badge
@@ -155,8 +157,10 @@ vinho.
 `--cor-ia-borda` (`#c4b5fd`) é o único tom extra e serve para bordas e
 marcadores.
 
-**Regra de IA:** lavanda/roxo é **exclusivo de IA**. Não usar em botão de
-ação, navegação ou status. Em uma mesma tela, no máximo **2 blocos lavanda
+**Regra de IA:** lavanda/roxo é **exclusivo de contextos de IA real**. Não
+usar em botão de ação, navegação ou status. O aviso do **Assistente
+acadêmico** (T13) não é IA real e **não usa lavanda**: usa `--cor-ceu-clara`
+com texto `--cor-texto`. Em uma mesma tela, no máximo **2 blocos lavanda
 visíveis** — na T14, o conjunto de sugestões conta como **um** bloco (o
 lavanda é a identidade do conjunto), e o badge/alerta pode ser o segundo.
 Nunca usar lavanda em atividade manual.
@@ -170,9 +174,9 @@ tons entram como apoio, **um por vez**:
 |------------|-----------|
 | Rosa + pêssego | **padrão da interface (assinatura)** |
 | Rosa + menta | confirmações (mensagens de sucesso) |
-| Rosa + céu | dicas e textos informativos |
+| Rosa + céu | dicas, textos informativos e aviso do Assistente acadêmico (T13) |
 | Rosa + manteiga | avisos suaves |
-| **Rosa + lavanda** | **blocos de IA (T13/T14)** — lavanda é sinal funcional de IA, não decoração |
+| **Rosa + lavanda** | **blocos de IA real (T14 e badge .origem-ia da T7)** — lavanda é sinal funcional de IA, não decoração |
 | **Rosa + conquista (teal)** | **progresso concluído, trilha 100%, badge "Concluída"** |
 
 **Regra:** no máximo **dois** pastéis diferentes no mesmo bloco. Nunca
@@ -197,9 +201,10 @@ Lavanda é exclusiva de IA. Pêssego é a assinatura geral.
 | Neutros | 70% da interface | — |
 
 **Exceção da lavanda:** `--cor-lavanda-clara` / `--cor-ia-clara`
-(`#ede9fe`) só pode ser usada como fundo em contexto de IA (T7
-`.origem-ia`, T13, T14). Fora disso, use `--cor-pessego-claro` como pastel
-100 de assinatura.
+(`#ede9fe`) só pode ser usada como fundo em contexto de IA real (T7
+`.origem-ia` e T14). O aviso do Assistente acadêmico (T13) usa
+`--cor-ceu-clara` com `--cor-texto`, sem lavanda. Fora dos contextos de IA
+real, use `--cor-pessego-claro` como pastel 100 de assinatura.
 
 **Contraste (medido):**
 
@@ -340,7 +345,7 @@ Usar sombra só em cartões elevados e no menu aberto. Bordas fazem o resto.
 | Trilhas | 1 coluna | 2–3 colunas |
 | Detalhe da trilha | atividades empilhadas | conteúdo 2/3 + ações 1/3 |
 | Formulários | 1 coluna, botão full-width | 1 coluna, máximo 640px |
-| Chat de IA | mensagens empilhadas, bolhas até 70% | coluna única de 720px |
+| Assistente acadêmico (chat) | mensagens empilhadas, bolhas até 70% | coluna única de 720px |
 | Revisão de IA | cartões com checkbox | lista em coluna única de 720px |
 
 ### 6.4 Menu (sem JS)
@@ -501,8 +506,8 @@ Mensagens específicas de IA (chaves de flash):
 
 - **Botão:** mantém a largura, troca texto para gerar/salvar + `disabled`.
 - **IA real (Fase 6):** 3 cartões esqueleto com animação suave de opacidade
-  (1,2s), desativada em `prefers-reduced-motion`. No chat simulado do MVP,
-  o indicador breve é "Assistente está pensando..." durante o envio.
+  (1,2s), desativada em `prefers-reduced-motion`. No Assistente acadêmico
+  (T13), o indicador breve é "Assistente está pensando..." durante o envio.
 - **Concluir atividade:** o item mostra "Atualizando…" e fica inativo.
 - **Sem overlay de página inteira.**
 
@@ -644,16 +649,18 @@ Estrutura: `[checkbox 44px] [conteúdo] [badge "Sugestão IA"]`.
 - No celular, o contador fica acima e os botões empilham; nunca lado a lado
   espremidos.
 
-### 7.17 `.ia-form` (chat de IA — T13)
+### 7.17 `.ia-form` (Assistente acadêmico — T13)
 
-No MVP, `.ia-form` é o container do **chat curto e simulado** (até 6
-mensagens da usuária, conversa apenas na sessão PHP, sem histórico):
+No MVP, `.ia-form` é o container do **Assistente acadêmico**, um chat curto
+com gerador local (até 6 mensagens da usuária, conversa apenas na sessão
+PHP, sem histórico):
 
 - Cabeçalho com ícone simples de "faísca" em SVG inline, `aria-hidden`,
   apenas decorativo. Sem biblioteca de ícones.
-- Aviso de simulação como badge discreto no topo (`.ia-chat__badge`, pill
-  lavanda de apoio, texto pequeno): "Assistente de exemplo do MVP; a
-  integração com IA real está pendente."
+- Aviso no topo como badge discreto (`.ia-chat__badge`), **sem lavanda**:
+  fundo `--cor-ceu-clara`, borda `--cor-ceu` e texto `--cor-texto`, com
+  título "Assistente acadêmico" e linha curta "Respostas geradas localmente
+  para fins de estudo." A interface do chat não menciona IA real pendente.
 - Aviso de privacidade em `.alerta--info`: "Não envie seu nome, e-mail ou
   outros dados pessoais. Compartilhe apenas a área, o nível e o objetivo de
   estudo."
@@ -683,7 +690,8 @@ mensagens da usuária, conversa apenas na sessão PHP, sem histórico):
 
 ```text
 ✦ Assistente de estudos
-[✦ Assistente de exemplo do MVP; a integração com IA real está pendente.]
+Assistente acadêmico
+Respostas geradas localmente para fins de estudo.
 [i] Não envie seu nome, e-mail ou outros dados pessoais.
 Trilha: Fundamentos de Web · Área: Frontend · Nível: não informado
 
@@ -711,8 +719,8 @@ Assistente está pensando...
 ### 7.18 `.esqueleto-ia` (carregamento — reservado para IA real)
 
 Mantido no CSS para a chamada real ao provedor, ainda pendente da Fase 6.
-O chat simulado do MVP não usa esqueleto nem atraso artificial: o
-formulário recarrega a página com a resposta local.
+O Assistente acadêmico (gerador local) não usa esqueleto nem atraso
+artificial: o formulário recarrega a página com a resposta local.
 
 Três cartões com a **silhueta do resultado real**: checkbox + linha de
 título + duas linhas de descrição, em lavanda clara.
@@ -782,12 +790,13 @@ oculta no desktop. `aria-hidden="true"` (decorativa).
 
 ### 9.1 Acessibilidade da IA
 
-- Chat (T13): campo "Sua mensagem" com `<label>` e erro ligado por
-  `aria-describedby`; contador de turnos com `role="status"` e
-  `aria-live="polite"`; lista de mensagens com `role="log"`; avisos de
-  simulação (badge) e privacidade em `role="note"`; chips em grupo com
-  legenda e alvo ≥ 44px; indicador "Assistente está pensando..." com
-  `role="status"`; foco inicial no campo e rolagem até a última mensagem.
+- Assistente acadêmico (T13): campo "Sua mensagem" com `<label>` e erro
+  ligado por `aria-describedby`; contador de turnos com `role="status"` e
+  `aria-live="polite"`; lista de mensagens com `role="log"`; aviso do
+  Assistente acadêmico (badge em céu, sem lavanda) e privacidade em
+  `role="note"`; chips em grupo com legenda e alvo ≥ 44px; indicador
+  "Assistente está pensando..." com `role="status"`; foco inicial no campo e
+  rolagem até a última mensagem.
 - Checkbox de sugestão com `<label>` associado e alvo ≥ 44px.
 - Contador de selecionadas com `role="status"` e `aria-live="polite"`.
 - Esqueleto (reservado à IA real) com `role="status"` e texto oculto
@@ -809,7 +818,7 @@ oculta no desktop. `aria-hidden="true"` (decorativa).
 | Erro de campo | "Informe um e-mail válido." | "Erro 422." |
 | Erro de sistema | "Não foi possível salvar. Tente novamente." | "SQLSTATE[HY000]…" |
 | Confirmação | "Trilha criada! Agora adicione atividades." | "Operação realizada com sucesso." |
-| IA simulada (MVP) | "Assistente de exemplo do MVP; a integração com IA real está pendente." | "IA de verdade em breve." |
+| Assistente acadêmico | "Assistente acadêmico" + "Respostas geradas localmente para fins de estudo." | "IA real pendente", "IA de verdade em breve." |
 | IA aguardando (real) | "Gerando sugestões… Isso pode levar alguns segundos." | "Loading…" |
 | IA vazia | "Não encontramos sugestões. Ajuste o objetivo e tente novamente." | "Nenhum resultado." |
 | Sem permissão | "Você não tem acesso a esta página." | "403 Forbidden." |
@@ -901,7 +910,7 @@ Cada tela de `NAVEGACAO.md` usa apenas estes blocos:
 | Trilhas | abas, grade com ✦ 1 cartão--destaque + demais comuns, progresso |
 | Detalhe da trilha | cabeçalho + progresso, ✦ caminho, ✦ momento (se 100%), ✦ badge .origem-ia (lavanda = IA no badge, ao lado de atividades sugeridas por IA) |
 | Formulários | campos, resumo de erros, botões primário/discreto |
-| IA — chat (T13) | ✦ container .ia-form, badge de simulação, alerta de privacidade (.alerta--info), lista de mensagens com estilos locais (bolhas até 70%), chips de sugestão rápida, indicador de envio, campo "Sua mensagem" |
+| Assistente acadêmico (T13) | ✦ container .ia-form, aviso "Assistente acadêmico" em céu (sem lavanda), alerta de privacidade (.alerta--info), lista de mensagens com estilos locais (bolhas até 70%), chips de sugestão rápida, indicador de envio, campo "Sua mensagem" |
 | IA — revisar (T14) | ✦ lista .sugestao, ✦ .sugestoes__barra, alerta de sugestões do MVP (lavanda = IA) |
 | Erro | estado vazio grande, botão de saída |
 

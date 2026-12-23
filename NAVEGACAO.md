@@ -28,7 +28,7 @@ estão em `DESIGN.md`.
 | T10 | Personalizar modelo | `trilhas/personalizar.php?modelo=` | Logada | Copiar trilha modelo |
 | T11 | Criar atividade | `atividades/criar.php?trilha=` | Dona da trilha | Adicionar atividade |
 | T12 | Editar atividade | `atividades/editar.php?id=` | Dona da trilha | Alterar atividade |
-| T13 | Assistente/chat | `ia/chat.php?trilha=` | Dona da trilha | Conversar e gerar sugestões |
+| T13 | Assistente acadêmico | `ia/chat.php?trilha=` | Dona da trilha | Conversar e gerar sugestões |
 | T14 | Revisar sugestões | `ia/revisar.php?trilha=` | Dona da trilha | Aprovar o que entra |
 | T15 | Página de erro | `erro.php?codigo=` | Público | Explicar 403/404/500 |
 | — | Ações (sem tela) | `logout.php`, `atividades/concluir.php`, `atividades/excluir.php`, `trilhas/excluir.php` | Logada | Ações via POST |
@@ -77,7 +77,7 @@ histórico de conversas. Não criar.
 │ (atividades) │              │ modelo       │
 └──┬────┬───┬──┘              └──────────────┘
    │    │   │
-   │    │   └──────────────► T13 Chat ──► T14 Revisar ──► T7
+   │    │   └──────────────► T13 Assistente acadêmico ──► T14 Revisar ──► T7
    │    └──────────────────► T11/T12 Atividade
    └───────────────────────► T9 Editar trilha
 
@@ -95,9 +95,10 @@ Header (sempre): logo → Painel · Áreas · Trilhas · Sair
    **modelo** em Minhas trilhas.
 5. **Organização:** na trilha, adiciona atividades, edita, conclui.
 6. **Acompanhamento:** o progresso atualiza na trilha e no Painel.
-7. **IA (opcional):** na trilha, "Sugerir com IA" → chat curto simulado
-   (até 6 mensagens) → gerar sugestões → revisão → só entra o que for
-   aprovado. A conversa fica apenas na sessão e é limpa ao sair ou gerar.
+7. **Assistente acadêmico (opcional):** na trilha, "Sugerir com IA" →
+   Assistente acadêmico (chat local, até 6 mensagens) → gerar sugestões →
+   revisão → só entra o que for aprovado. A conversa fica apenas na sessão
+   e é limpa ao sair ou gerar.
 8. **Saída:** "Sair" no header encerra a sessão e volta ao login.
 
 ### Fluxos secundários
@@ -123,7 +124,7 @@ carregamento aparece apenas em ações:
 |----------|---------------|
 | Envio de formulário | Botão fica `disabled`, texto vira "Salvando…" / "Entrando…" e `aria-busy="true"` no formulário |
 | Concluir atividade | Controle desabilitado + "Atualizando…" |
-| Chat de IA simulado | Envio normal do formulário; a conversa é recarregada com a resposta local (sem esqueleto nesta fase) |
+| Assistente acadêmico (chat local) | Envio normal do formulário; a conversa é recarregada com a resposta local e mostra o indicador breve "Assistente está pensando..." (sem esqueleto) |
 | Exclusão | Botão "Excluindo…" |
 | Navegação normal | Sem estado artificial; o navegador mostra o carregamento padrão |
 
@@ -578,14 +579,15 @@ com http:// ou https://"; "Não foi possível adicionar a atividade."
 - **Erro:** mensagens inline.
 - **Sem permissão:** 404.
 
-### T13 — Assistente/chat (`ia/chat.php?trilha=`)
+### T13 — Assistente acadêmico (`ia/chat.php?trilha=`)
 
-**Conteúdo:** chat curto e simulado do MVP, com no máximo 6 mensagens da
-usuária; a conversa fica apenas na sessão PHP e não é gravada em banco.
-Aviso de exemplo como badge discreto no topo: "Assistente de exemplo do MVP;
-a integração com IA real está pendente." Aviso de privacidade: "Não envie
-seu nome, e-mail ou outros dados pessoais. Compartilhe apenas a área, o nível
-e o objetivo de estudo." A tela mostra trilha, área e nível detectado na
+**Conteúdo:** chat curto do **Assistente acadêmico** (gerador local), com no
+máximo 6 mensagens da usuária; a conversa fica apenas na sessão PHP e não é
+gravada em banco. Aviso no topo como badge discreto, em céu (sem lavanda):
+título "Assistente acadêmico" e linha "Respostas geradas localmente para fins
+de estudo." Aviso de privacidade: "Não envie seu nome, e-mail ou outros dados
+pessoais. Compartilhe apenas a área, o nível e o objetivo de estudo." A tela
+mostra trilha, área e nível detectado na
 conversa (ou "não informado") como contexto. Balões da usuária ficam à
 direita em rosa claro; os do assistente à esquerda em branco com borda,
 largura máxima de ~70%.
@@ -634,7 +636,7 @@ antes de gerar sugestões."
 
 ### T14 — Revisar sugestões (`ia/revisar.php?trilha=`)
 
-**Conteúdo:** lista de sugestões geradas pelo chat simulado (título +
+**Conteúdo:** lista de sugestões geradas pelo Assistente acadêmico (título +
 descrição curta), guardadas apenas na sessão PHP, todas **desmarcadas** por
 padrão; link "Selecionar todas". Aviso visível de que o assistente é de
 exemplo do MVP.

@@ -47,7 +47,7 @@ meu_projeto_LabD/
 │   └── concluir.php        # alternar status via POST
 │
 ├── ia/                     # F6 — sugestões com IA
-│   ├── chat.php            # chat curto simulado (conversa na sessão)
+│   ├── chat.php            # Assistente acadêmico local (conversa na sessão)
 │   └── revisar.php         # revisão das sugestões (aprovação na Fase 6)
 │
 ├── includes/               # código compartilhado (não acessível direto)
@@ -269,13 +269,13 @@ futura.
 
 ### Fase 6 — F6: sugestões com IA (dependência externa)
 
-> **Decisão do MVP (fase 6 simulada):** o fluxo de IA do MVP usa um chat
-> curto de apoio, sem histórico, com no máximo 6 mensagens da usuária
-> (`ia/chat.php`). As respostas e sugestões vêm de um gerador local
-> (`includes/ia_exemplos.php`) e ficam apenas na sessão PHP até a revisão em
-> `ia/revisar.php`, que já grava somente as sugestões aprovadas. Não existe
-> tabela de histórico de IA. A integração com IA real (itens abaixo) permanece
-> pendente da aprovação de provedor/modelo/custo.
+> **Decisão do MVP (fase 6 pendente):** o fluxo de IA foi demonstrável com o
+> **Assistente acadêmico** local: um chat curto, sem histórico, com no máximo
+> 6 mensagens da usuária (`ia/chat.php`). As respostas e sugestões vêm de um
+> gerador local (`includes/ia_exemplos.php`) e ficam apenas na sessão PHP até
+> a revisão em `ia/revisar.php`, que já grava somente as sugestões aprovadas.
+> Não existe tabela de histórico de IA. A integração com IA real (itens
+> abaixo) permanece pendente da aprovação de provedor/modelo/custo.
 
 > Só iniciar quando as fases anteriores estiverem estáveis. A chave da API
 > fica no `.env` e nunca no código ou no Git.
@@ -283,8 +283,8 @@ futura.
 - [ ] **6.1** Definir provedor, modelo, custo e formato de resposta (JSON com
       lista de atividades). Registrar a decisão no README.
   - Verificar: uma chamada manual de teste retorna JSON no formato esperado.
-- [ ] **6.2** Substituir o chat simulado (`ia/chat.php`) pela coleta com
-      validação de área, nível e objetivo antes de chamar a API.
+- [ ] **6.2** Substituir o Assistente acadêmico local (`ia/chat.php`) pela
+      coleta com validação de área, nível e objetivo antes de chamar a API.
   - Verificar: campos inválidos são recusados antes de chamar a API.
 - [ ] **6.3** Integrar a chamada no PHP com timeout, tratamento de erro e
       limite de tamanho da resposta.
