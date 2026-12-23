@@ -46,7 +46,7 @@ meu_projeto_LabD/
 │
 ├── ia/                     # F6 — sugestões com IA
 │   ├── solicitar.php       # formulário de sugestão
-│   └── aprovar.php         # grava apenas o que a usuária aprovar
+│   └── revisar.php         # revisão das sugestões (aprovação na Fase 6)
 │
 ├── includes/               # código compartilhado (não acessível direto)
 │   ├── config.php          # carrega .env
@@ -58,6 +58,7 @@ meu_projeto_LabD/
 │
 ├── assets/
 │   ├── css/style.css
+│   ├── css/tailwind.css       # entrada do build Tailwind + FlyonUI
 │   └── js/app.js           # JS só onde realmente precisar
 │
 ├── database/
@@ -262,7 +263,7 @@ futura.
 - [ ] **6.4** Exibir sugestões em tela de revisão (nada salvo
       automaticamente).
   - Verificar: recarregar a página não cria atividades.
-- [ ] **6.5** Implementar `ia/aprovar.php` gravando apenas itens aprovados.
+- [ ] **6.5** Implementar a aprovação em `ia/revisar.php` gravando apenas itens aprovados.
   - Verificar: aprovar 2 de 3 sugestões cria exatamente 2 atividades.
 - [ ] **6.6** Revisar privacidade: enviar o mínimo de dados e não registrar
       prompts/respostas com dados pessoais nos logs.

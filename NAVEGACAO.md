@@ -27,7 +27,7 @@ estão em `DESIGN.md`.
 | T11 | Criar atividade | `atividades/criar.php?trilha=` | Dona da trilha | Adicionar atividade |
 | T12 | Editar atividade | `atividades/editar.php?id=` | Dona da trilha | Alterar atividade |
 | T13 | Sugestões com IA | `ia/solicitar.php?trilha=` | Dona da trilha | Pedir sugestões |
-| T14 | Revisar sugestões | `ia/aprovar.php` | Dona da trilha | Aprovar o que entra |
+| T14 | Revisar sugestões | `ia/revisar.php` | Dona da trilha | Aprovar o que entra |
 | T15 | Página de erro | `erro.php?codigo=` | Público | Explicar 403/404/500 |
 | — | Ações (sem tela) | `logout.php`, `atividades/concluir.php`, `atividades/excluir.php`, `trilhas/excluir.php` | Logada | Ações via POST |
 
@@ -537,7 +537,7 @@ novamente."; "Não foi possível gerar sugestões agora."
 - **Erro:** faixa de erro; dados preservados para nova tentativa.
 - **Sem permissão:** 404.
 
-### T14 — Revisar sugestões (`ia/aprovar.php`)
+### T14 — Revisar sugestões (`ia/revisar.php`)
 
 **Conteúdo:** lista de sugestões (título + descrição curta), todas
 **desmarcadas** por padrão; link "Selecionar todas".
