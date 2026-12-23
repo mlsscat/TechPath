@@ -31,9 +31,16 @@ class Atividade
 
     /**
      * Cria uma atividade pendente no fim da ordem da trilha.
+     *
+     * A origem é manual por padrão; o fluxo de IA simulado marca a atividade
+     * como sugerida para exibir o badge de transparência na trilha.
      */
-    public static function criar(int $trail_id, string $titulo, string $link): void
-    {
+    public static function criar(
+        int $trail_id,
+        string $titulo,
+        string $link,
+        bool $origem_ia = false
+    ): void {
         $pdo = Database::conexao();
 
         $consulta = $pdo->prepare(
@@ -46,13 +53,14 @@ class Atividade
         $inserir = $pdo->prepare(
             'INSERT INTO activities (trail_id, titulo, link, status, ' .
             'ordem, origem_ia) VALUES (:trail_id, :titulo, :link, ' .
-            "'pendente', :ordem, 0)"
+            "'pendente', :ordem, :origem_ia)"
         );
         $inserir->execute([
             'trail_id' => $trail_id,
             'titulo' => $titulo,
             'link' => $link === '' ? null : $link,
             'ordem' => $ordem,
+            'origem_ia' => $origem_ia ? 1 : 0,
         ]);
     }
 
