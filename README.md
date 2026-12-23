@@ -37,7 +37,7 @@ problema, não como prova ou conclusão estatística.
 | Trilhas | Exibe trilhas modelo (somente leitura), permite personalizar um modelo sem alterar o original e criar, editar e excluir trilhas próprias. |
 | Atividades | Permite adicionar, editar, excluir e concluir/reabrir atividades vinculadas a uma trilha, com link opcional de material. |
 | Progresso e painel | Calcula o progresso pela fórmula `(atividades concluídas / total de atividades) × 100`, com 0% quando não há atividades, e resume no painel as trilhas em andamento, concluídas e atividades pendentes. |
-| Sugestões com IA | As telas de pedido (`ia/solicitar.php`) e revisão (`ia/revisar.php`) estão prontas com dados de exemplo; a chamada ao provedor e a aprovação real ficam para a Fase 6 do `PLANO.md`. |
+| Sugestões com IA | Oferece um chat curto e simulado (`ia/chat.php`, até 6 mensagens da usuária, sem histórico) e uma tela de revisão (`ia/revisar.php`) que grava apenas as sugestões aprovadas como atividades. A integração com IA real está pendente da Fase 6 do `PLANO.md`. |
 
 ## Stack
 
@@ -196,15 +196,16 @@ meu_projeto_LabD/
 │   ├── excluir.php          # exclui atividade via POST
 │   └── concluir.php         # alterna pendente/concluída via POST
 │
-├── ia/                      # telas de sugestões com IA
-│   ├── solicitar.php        # formulário de pedido de sugestões
-│   └── revisar.php          # revisão das sugestões
+├── ia/                      # fluxo de sugestões com IA
+│   ├── chat.php             # chat curto simulado (conversa na sessão)
+│   └── revisar.php          # revisão e aprovação das sugestões
 │
 ├── includes/                # código compartilhado, não acessível diretamente
 │   ├── config.php           # leitura e validação do .env
 │   ├── db.php               # wrapper da conexão PDO
 │   ├── auth.php             # sessão e controle de acesso
 │   ├── functions.php        # apoio compartilhado (domínio nas classes)
+│   ├── ia_exemplos.php      # gerador local de respostas e sugestões
 │   ├── header.php           # topo, menu e abertura do main
 │   ├── footer.php           # rodapé, scripts e fechamento do HTML
 │   └── classes/             # classes Database, Usuario, Area, Trilha, Atividade e RecuperacaoSenha
@@ -329,9 +330,11 @@ Criar duas contas de teste, A e B, e confirmar:
 3. Criar uma trilha e adicionar atividades.
 4. Concluir e reabrir atividades, conferindo o percentual no detalhe da
    trilha e no painel.
-5. Abrir as telas de sugestões com IA (`ia/solicitar.php` e
-   `ia/revisar.php`) e confirmar que nada é gravado nesta fase; a chamada
-   real ao provedor está pendente (Fase 6).
+5. Abrir o chat simulado (`ia/chat.php`), enviar mensagens até o limite de
+   6, gerar sugestões e revisar em `ia/revisar.php`. Confirmar que a
+   conversa não persiste ao sair, que aprovar 2 de 3 cria exatamente 2
+   atividades e que nenhuma tabela de histórico de IA existe; a integração
+   com IA real está pendente (Fase 6).
 6. Fazer logout e confirmar que as páginas internas voltam ao login.
 
 ## Segurança
@@ -370,22 +373,26 @@ Criar duas contas de teste, A e B, e confirmar:
 
 ## Sugestões com IA
 
-O fluxo previsto para as sugestões é:
+No MVP, o fluxo de IA é um **chat curto e simulado**:
 
-- Enviar somente **área**, **nível** e **objetivo** — nunca nome, e-mail ou
-  dados de conta.
-- A chave do provedor ficará no `.env`, lida somente no PHP no servidor; o
-  frontend chama um endpoint PHP e nunca recebe a chave.
-- As sugestões ficam apenas na sessão PHP entre a revisão e a aprovação.
-  Não existe tabela de histórico de IA (decisão registrada em `PLANO.md`
-  6.7). Depois de aprovadas, viram atividades normais; se descartadas, são
+- A tela `ia/chat.php` permite até **6 mensagens da usuária**; a conversa
+  fica apenas na sessão PHP, sem histórico em banco, e é limpa ao sair ou
+  ao gerar sugestões.
+- O assistente responde por palavras-chave (área, "como começar",
+  "prática", "teoria" etc.) usando o gerador local
+  `includes/ia_exemplos.php`. A interface exibe o aviso "Assistente de
+  exemplo do MVP; a integração com IA real está pendente." e orienta a não
+  enviar nome, e-mail ou outros dados pessoais.
+- O botão "Gerar sugestões a partir da conversa" monta até 3 sugestões de
+  exemplo e leva para `ia/revisar.php`. A revisão mostra no máximo **8
+  sugestões** por vez (regra de `DESIGN.md` §7.15); só as marcadas viram
+  atividades (com origem IA e status pendente). Se descartadas, são
   descartadas.
-- A tela de revisão mostra no máximo **8 sugestões** por vez (regra de
-  `DESIGN.md` §7.15); a tela atual usa 4 sugestões de exemplo.
-- As telas `ia/solicitar.php` e `ia/revisar.php` estão prontas visualmente,
-  com validação de formulário e contador de caracteres, mas ainda usam
-  dados de exemplo fixos. A integração com o provedor, a chamada real e a
-  aprovação que grava atividades estão pendentes (Fase 6).
+- Não existe tabela de histórico de IA (decisão registrada em `PLANO.md`
+  6.7). A aprovação real já funciona com as sugestões simuladas na sessão;
+  a integração com um provedor externo (chave no `.env` lida somente no
+  servidor, chamada real e tratamento de erro) permanece pendente da
+  Fase 6.
 
 ## Decisões de projeto
 
@@ -397,8 +404,11 @@ O fluxo previsto para as sugestões é:
 - **Tailwind CSS + FlyonUI via npm:** decisão do professor/curso; as
   dependências ficam em `package.json`/`package-lock.json` e o build é feito
   por `npm run build`.
-- **Sem histórico de IA:** as sugestões vivem somente na sessão até a
-  aprovação; não há tabela de histórico.
+- **Chat de IA simulado no MVP:** conversa curta (até 6 mensagens), sem
+  histórico, com respostas e sugestões geradas localmente; a IA real fica
+  pendente da Fase 6.
+- **Sem histórico de IA:** conversa e sugestões vivem somente na sessão
+  até a aprovação; não há tabela de histórico.
 - **Bloqueio de pastas sensíveis:** `includes/` e `database/` não são
   acessíveis pelo navegador; arquivos `.env`, `.md`, `.sql` e `.log` também
   são bloqueados.
@@ -502,7 +512,7 @@ Checklist de produção:
 | Fase 4 — Atividades | Concluída | CRUD de atividades, link validado e status. |
 | Fase 5 — Progresso e painel | Concluída | Cálculo de progresso, detalhe da trilha e painel. |
 | Fase 6.5 — Refatoração POO | Concluída | Classes `Database`, `Usuario`, `Area`, `Trilha` e `Atividade`. |
-| Fase 6 — IA | Pendente | Telas prontas com dados de exemplo; integração com o provedor e back-end pendentes. |
+| Fase 6 — IA | Parcial (simulada) | Chat curto, gerador local, revisão e aprovação na sessão implementados; integração com provedor de IA real pendente. |
 | Fase 7 — Qualidade e entrega | Em andamento | 7.4 (README) e 7.6 (revisão final/limpeza) concluídas; 7.1, 7.2, 7.3 e 7.5 pendentes. |
 | Tema 13 — Pesquisa, filtros e API JSON | Pendente | Registrado no `PLANO.md` (Fase 8 futura). |
 | Tema 17 — Publicação e documentação | Pendente | Registrado no `PLANO.md` (Fase 10 futura; deploy). |

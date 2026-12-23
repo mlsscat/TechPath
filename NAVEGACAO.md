@@ -28,13 +28,13 @@ estão em `DESIGN.md`.
 | T10 | Personalizar modelo | `trilhas/personalizar.php?modelo=` | Logada | Copiar trilha modelo |
 | T11 | Criar atividade | `atividades/criar.php?trilha=` | Dona da trilha | Adicionar atividade |
 | T12 | Editar atividade | `atividades/editar.php?id=` | Dona da trilha | Alterar atividade |
-| T13 | Sugestões com IA | `ia/solicitar.php?trilha=` | Dona da trilha | Pedir sugestões |
-| T14 | Revisar sugestões | `ia/revisar.php` | Dona da trilha | Aprovar o que entra |
+| T13 | Assistente/chat | `ia/chat.php?trilha=` | Dona da trilha | Conversar e gerar sugestões |
+| T14 | Revisar sugestões | `ia/revisar.php?trilha=` | Dona da trilha | Aprovar o que entra |
 | T15 | Página de erro | `erro.php?codigo=` | Público | Explicar 403/404/500 |
 | — | Ações (sem tela) | `logout.php`, `atividades/concluir.php`, `atividades/excluir.php`, `trilhas/excluir.php` | Logada | Ações via POST |
 
-**Telas fora do MVP:** perfil, configurações, rede social, chat, cursos.
-Não criar.
+**Telas fora do MVP:** perfil, configurações, rede social, cursos e
+histórico de conversas. Não criar.
 
 ### Guarnições de acesso
 
@@ -77,7 +77,7 @@ Não criar.
 │ (atividades) │              │ modelo       │
 └──┬────┬───┬──┘              └──────────────┘
    │    │   │
-   │    │   └──────────────► T13 IA ──► T14 Revisar ──► T7
+   │    │   └──────────────► T13 Chat ──► T14 Revisar ──► T7
    │    └──────────────────► T11/T12 Atividade
    └───────────────────────► T9 Editar trilha
 
@@ -95,8 +95,9 @@ Header (sempre): logo → Painel · Áreas · Trilhas · Sair
    **modelo** em Minhas trilhas.
 5. **Organização:** na trilha, adiciona atividades, edita, conclui.
 6. **Acompanhamento:** o progresso atualiza na trilha e no Painel.
-7. **IA (opcional):** na trilha, "Sugerir com IA" → formulário → revisão →
-   só entra o que for aprovado.
+7. **IA (opcional):** na trilha, "Sugerir com IA" → chat curto simulado
+   (até 6 mensagens) → gerar sugestões → revisão → só entra o que for
+   aprovado. A conversa fica apenas na sessão e é limpa ao sair ou gerar.
 8. **Saída:** "Sair" no header encerra a sessão e volta ao login.
 
 ### Fluxos secundários
@@ -122,7 +123,7 @@ carregamento aparece apenas em ações:
 |----------|---------------|
 | Envio de formulário | Botão fica `disabled`, texto vira "Salvando…" / "Entrando…" e `aria-busy="true"` no formulário |
 | Concluir atividade | Controle desabilitado + "Atualizando…" |
-| Chamada de IA | Botão "Gerando sugestões…" + aviso "Isso pode levar alguns segundos." + 3 cartões esqueleto |
+| Chat de IA simulado | Envio normal do formulário; a conversa é recarregada com a resposta local (sem esqueleto nesta fase) |
 | Exclusão | Botão "Excluindo…" |
 | Navegação normal | Sem estado artificial; o navegador mostra o carregamento padrão |
 
@@ -577,43 +578,56 @@ com http:// ou https://"; "Não foi possível adicionar a atividade."
 - **Erro:** mensagens inline.
 - **Sem permissão:** 404.
 
-### T13 — Sugestões com IA (`ia/solicitar.php?trilha=`)
+### T13 — Assistente/chat (`ia/chat.php?trilha=`)
 
-**Aviso de privacidade:** "Enviaremos apenas a área, o nível e o objetivo.
-Não enviamos seu nome nem seu e-mail."
+**Conteúdo:** chat curto e simulado do MVP, com no máximo 6 mensagens da
+usuária; a conversa fica apenas na sessão PHP e não é gravada em banco.
+Aviso visível: "Assistente de exemplo do MVP; a integração com IA real está
+pendente." Aviso de privacidade: "Não envie seu nome, e-mail ou outros
+dados pessoais. Compartilhe apenas a área, o nível e o objetivo de estudo."
+A tela mostra a trilha e a área como contexto (nível aparece como "não
+informado" quando não há esse dado).
 
 **Campos**
 
 | Campo | Tipo | Regras |
 |-------|------|--------|
-| Área de interesse | select | obrigatório; pré-selecionada pela trilha |
-| Nível | radio (Iniciante / Intermediário / Avançado) | obrigatório |
-| Objetivo | textarea | obrigatório, 10–300 caracteres |
+| Sua mensagem | textarea | obrigatório, 1–500 caracteres |
 
-**Botões:** "Gerar sugestões" (primário), "Cancelar".
+**Botões:** "Enviar mensagem" (primário); "Gerar sugestões a partir da
+conversa" (aparece após a primeira mensagem); "Encerrar conversa"; "←
+Voltar para a trilha".
 
-**Mensagens:** "A IA demorou para responder. Tente novamente."; "Não
-encontramos sugestões para esses dados. Ajuste o objetivo e tente
-novamente."; "Não foi possível gerar sugestões agora."
+**Mensagens:** "Escreva uma mensagem para continuar."; "Você atingiu o
+limite de 6 mensagens desta conversa. Gere as sugestões ou encerre para
+começar outra."; "Sessão expirada. Tente novamente."; "Não foi possível
+gerar sugestões. Tente novamente."
 
 **Estados**
 
-- **Carregando:** botão "Gerando sugestões…" + aviso de espera + 3 cartões
-  esqueleto; limite de ~30 s.
-- **Lista vazia:** mensagem + sugestão de ajustar o objetivo.
-- **Sucesso:** redireciona para T14.
-- **Erro:** faixa de erro; dados preservados para nova tentativa.
+- **Conversa vazia:** mensagem inicial do assistente de exemplo.
+- **Conversa:** turnos da usuária e respostas locais curtas escolhidas por
+  palavras-chave (área, "como começar", "prática", "teoria" etc.).
+- **Limite:** ao chegar a 6 mensagens, o campo dá lugar ao aviso com os
+  botões de gerar sugestões e encerrar.
+- **Sucesso:** POST → Redirect → GET; recarregar não duplica mensagens.
+- **Gerar sugestões:** monta até 3 sugestões de exemplo, limpa a conversa
+  da sessão e redireciona para T14.
+- **Sair:** "Voltar para a trilha" ou "Encerrar conversa" limpa a conversa
+  da sessão.
 - **Sem permissão:** 404.
 
-### T14 — Revisar sugestões (`ia/revisar.php`)
+### T14 — Revisar sugestões (`ia/revisar.php?trilha=`)
 
-**Conteúdo:** lista de sugestões (título + descrição curta), todas
-**desmarcadas** por padrão; link "Selecionar todas".
+**Conteúdo:** lista de sugestões geradas pelo chat simulado (título +
+descrição curta), guardadas apenas na sessão PHP, todas **desmarcadas** por
+padrão; link "Selecionar todas". Aviso visível de que o assistente é de
+exemplo do MVP.
 
 **Campos:** checkbox por sugestão.
 
 **Botões:** "Adicionar selecionadas" (primário), "Descartar sugestões",
-"Gerar novamente" (volta para T13).
+"Gerar novamente" (volta para T13 com conversa nova).
 
 **Mensagens:** "Sugestões adicionadas à trilha."; "Selecione ao menos uma
 sugestão."; "Estas sugestões expiraram. Gere novamente."
@@ -622,9 +636,11 @@ sugestão."; "Estas sugestões expiraram. Gere novamente."
 
 - **Carregando:** "Adicionando…".
 - **Lista vazia:** "Nenhuma sugestão disponível. Gere novamente."
-- **Sucesso:** volta para T7 com as atividades criadas como pendentes.
+- **Sucesso:** volta para T7 com as atividades marcadas como sugestão de
+  IA e status pendente; aprovar 2 de 3 cria exatamente 2 atividades.
 - **Erro:** faixa de erro; seleção preservada.
-- **Expiração:** sugestões ficam só na sessão e somem ao sair da tela.
+- **Expiração:** sugestões ficam só na sessão e somem ao sair da tela, ao
+  descartar ou ao gerar novamente.
 
 ### T15 — Página de erro (`erro.php?codigo=`)
 

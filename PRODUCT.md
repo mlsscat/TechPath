@@ -53,11 +53,11 @@ aprendizagem.
 iniciais relacionadas às áreas do catálogo. - Deve ser possível utilizar
 e personalizar essas trilhas. - Deve ser possível criar uma trilha do
 zero. - Deve ser possível editar e excluir as próprias trilhas. - A
-usuária deve poder solicitar sugestões à IA informando área de
-interesse, nível de conhecimento e objetivo. - A IA deve apresentar
-sugestões de atividades relacionadas às informações fornecidas. - As
-sugestões só devem ser adicionadas à trilha após análise e aprovação da
-usuária.
+usuária deve poder conversar em um chat curto de apoio (até 6 mensagens),
+usando área, nível e objetivo como contexto. - O assistente deve
+apresentar sugestões de atividades relacionadas às informações
+fornecidas. - As sugestões só devem ser adicionadas à trilha após análise
+e aprovação da usuária.
 
 ### F4 --- Gerenciamento de atividades
 
@@ -106,8 +106,8 @@ ou concluídas. - Trilhas sem atividades devem apresentar progresso de
     possam ser explorados.
 -   Uma trilha precisa existir antes que atividades sejam adicionadas a
     ela.
--   A criação de sugestões por IA depende da integração com um serviço
-    de inteligência artificial.
+-   A integração com IA real depende de um provedor externo e está
+    pendente da Fase 6; no MVP o chat de apoio é simulado localmente.
 -   O acompanhamento do progresso depende das atividades e de seus
     status.
 -   O painel depende dos dados das trilhas e atividades.
@@ -115,9 +115,14 @@ ou concluídas. - Trilhas sem atividades devem apresentar progresso de
 ## 5. Fora do escopo do MVP e melhorias futuras
 
 Não fazem parte da primeira versão: - Rede social, publicações ou
-mensagens entre usuárias. - Chatbot de conversas livres ou histórico de
-conversas com IA. - Gerenciamento independente de projetos. - Plataforma
-própria de cursos ou aulas. - Aplicativo mobile nativo.
+mensagens entre usuárias. - Histórico de conversas com IA. - Gerenciamento
+independente de projetos. - Plataforma própria de cursos ou aulas. -
+Aplicativo mobile nativo.
+
+> **Decisão do MVP:** o apoio com IA será um chat curto de apoio (no máximo
+> 6 mensagens da usuária), sem histórico persistido, simulado por um gerador
+> local de respostas. A integração com IA real fica pendente da Fase 6 do
+> `PLANO.md`.
 
 Poderão ser avaliados futuramente: - Ampliação do catálogo de áreas e
 das trilhas iniciais. - Novas formas de acompanhamento da
