@@ -378,16 +378,26 @@ No MVP, o fluxo de IA é um **chat curto e simulado**:
 - A tela `ia/chat.php` permite até **6 mensagens da usuária**; a conversa
   fica apenas na sessão PHP, sem histórico em banco, e é limpa ao sair ou
   ao gerar sugestões.
-- O assistente responde por palavras-chave (área, "como começar",
-  "prática", "teoria" etc.) usando o gerador local
-  `includes/ia_exemplos.php`. A interface exibe o aviso "Assistente de
-  exemplo do MVP; a integração com IA real está pendente." e orienta a não
-  enviar nome, e-mail ou outros dados pessoais.
-- O botão "Gerar sugestões a partir da conversa" monta até 3 sugestões de
-  exemplo e leva para `ia/revisar.php`. A revisão mostra no máximo **8
-  sugestões** por vez (regra de `DESIGN.md` §7.15); só as marcadas viram
-  atividades (com origem IA e status pendente). Se descartadas, são
-  descartadas.
+- O gerador local `includes/ia_exemplos.php` normaliza a mensagem (minúsculas,
+  sem acentos e com hífen vira espaço, então "front-end" equivale a "front
+  end") e detecta área e nível por um dicionário de sinônimos (Frontend,
+  Dados, Design, Backend, Segurança e Mobile). Quando reconhece a área,
+  responde com 2–3 sugestões específicas de atividades (título e descrição);
+  quando não reconhece, pede uma informação que falta ("Qual área te
+  interessa: Frontend, Dados ou Design?") e varia a formulação para não
+  repetir a mesma frase em mensagens seguidas. A intenção "por onde começar"
+  devolve um plano curto em 3 passos.
+- A tela tem chips de sugestão rápida ("Frontend", "Dados", "Design", "Por
+  onde começar", "Quero praticar"), indicador "Assistente está pensando...",
+  auto-scroll para a última mensagem e foco no campo. O aviso "Assistente de
+  exemplo do MVP; a integração com IA real está pendente." aparece como badge
+  discreto no topo, junto do alerta de privacidade.
+- As sugestões montadas são guardadas na sessão a cada resposta; o botão
+  "Gerar sugestões a partir da conversa" leva para `ia/revisar.php`. A revisão
+  mostra no máximo **8 sugestões** por vez (regra de `DESIGN.md` §7.15); só as
+  marcadas viram atividades (com origem IA e status pendente). Se
+  descartadas, são descartadas. "Limpar conversa" e "Voltar para a trilha"
+  apagam a conversa da sessão.
 - Não existe tabela de histórico de IA (decisão registrada em `PLANO.md`
   6.7). A aprovação real já funciona com as sugestões simuladas na sessão;
   a integração com um provedor externo (chave no `.env` lida somente no

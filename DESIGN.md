@@ -340,7 +340,7 @@ Usar sombra só em cartões elevados e no menu aberto. Bordas fazem o resto.
 | Trilhas | 1 coluna | 2–3 colunas |
 | Detalhe da trilha | atividades empilhadas | conteúdo 2/3 + ações 1/3 |
 | Formulários | 1 coluna, botão full-width | 1 coluna, máximo 640px |
-| Chat de IA | mensagens empilhadas, bolhas até 92% | coluna única de 720px |
+| Chat de IA | mensagens empilhadas, bolhas até 70% | coluna única de 720px |
 | Revisão de IA | cartões com checkbox | lista em coluna única de 720px |
 
 ### 6.4 Menu (sem JS)
@@ -500,8 +500,9 @@ Mensagens específicas de IA (chaves de flash):
 ### 7.8 Carregamento
 
 - **Botão:** mantém a largura, troca texto para gerar/salvar + `disabled`.
-- **IA:** 3 cartões esqueleto com animação suave de opacidade (1,2s),
-  desativada em `prefers-reduced-motion`.
+- **IA real (Fase 6):** 3 cartões esqueleto com animação suave de opacidade
+  (1,2s), desativada em `prefers-reduced-motion`. No chat simulado do MVP,
+  o indicador breve é "Assistente está pensando..." durante o envio.
 - **Concluir atividade:** o item mostra "Atualizando…" e fica inativo.
 - **Sem overlay de página inteira.**
 
@@ -650,36 +651,61 @@ mensagens da usuária, conversa apenas na sessão PHP, sem histórico):
 
 - Cabeçalho com ícone simples de "faísca" em SVG inline, `aria-hidden`,
   apenas decorativo. Sem biblioteca de ícones.
-- Aviso de simulação em `.alerta--aviso`: "Assistente de exemplo do MVP; a
+- Aviso de simulação como badge discreto no topo (`.ia-chat__badge`, pill
+  lavanda de apoio, texto pequeno): "Assistente de exemplo do MVP; a
   integração com IA real está pendente."
 - Aviso de privacidade em `.alerta--info`: "Não envie seu nome, e-mail ou
   outros dados pessoais. Compartilhe apenas a área, o nível e o objetivo de
   estudo."
-- Contexto visível em bloco próprio: trilha, área e nível (quando houver).
+- Contexto visível em bloco próprio: trilha, área e nível detectado na
+  conversa (ou "não informado").
 - Lista de mensagens com estilos locais da tela: mensagens da usuária
-  alinhadas à direita em rosa claro; respostas do assistente à esquerda em
-  branco com borda neutra; autor sempre visível ("Você" / "Assistente de
-  exemplo"). Sem usar lavanda como decoração em cada bolha.
+  alinhadas à direita, fundo rosa claro (`--cor-destaque-clara`); respostas
+  do assistente à esquerda, fundo branco com borda neutra; autor sempre
+  visível ("Você" / "Assistente"); largura máxima de ~70%. Sem usar lavanda
+  como decoração em cada bolha.
 - Campo "Sua mensagem" (textarea, 1–500 caracteres) com label, apoio e erro
   ligados por `aria-describedby`.
-- Contador de turnos com `role="status"` e `aria-live="polite"`. Ao atingir
-  6 mensagens, o campo dá lugar ao aviso com os botões "Gerar sugestões a
-  partir da conversa" e "Encerrar conversa".
+- Chips de sugestão rápida abaixo do campo ("Frontend", "Dados", "Design",
+  "Por onde começar", "Quero praticar") como botões arredondados com alvo de
+  44px; clicar preenche o campo e envia pelo formulário principal (JS leve
+  no fim da página). Sem JS, o envio manual continua funcionando.
+- Indicador "Assistente está pensando..." (`role="status"`) aparece ao
+  enviar; o HTML é recarregado com a resposta local logo em seguida.
+- Contador de turnos mais claro: "Você já enviou X de 6 mensagens nesta
+  conversa." com `role="status"` e `aria-live="polite"`. Ao atingir 6
+  mensagens, o campo dá lugar ao aviso de limite.
+- Botões sempre visíveis no rodapé do bloco: "Gerar sugestões a partir da
+  conversa" (primário) e "Limpar conversa" (discreto, recarrega o chat sem
+  conversa).
+- Script local no fim da página: rola até a última mensagem, foca o campo
+  ao abrir e liga os chips e o indicador de envio.
 
 ```text
 ✦ Assistente de estudos
-[!] Assistente de exemplo do MVP; a integração com IA real está pendente.
+[✦ Assistente de exemplo do MVP; a integração com IA real está pendente.]
 [i] Não envie seu nome, e-mail ou outros dados pessoais.
 Trilha: Fundamentos de Web · Área: Frontend · Nível: não informado
 
-Assistente de exemplo
+Assistente
 Olá! Posso ajudar com ideias de estudo para a área de Frontend...
                               Você
-                              Ex.: quero começar em frontend...
+                              quero começar front-end
 
+Assistente
+Para Frontend, no nível iniciante, estas são boas próximas atividades:
+1. HTML: estrutura semântica — ...
+2. CSS: layout e cores — ...
+3. JavaScript: primeira interação — ...
+
+Você já enviou 1 de 6 mensagens nesta conversa.
 Sua mensagem *  [ ...                              ]
                  Até 500 caracteres. Não inclua dados pessoais.
+Sugestões rápidas: ( Frontend ) ( Dados ) ( Design ) ( Por onde começar ) ( Quero praticar )
 [ Enviar mensagem ]
+Assistente está pensando...
+
+[ Gerar sugestões a partir da conversa ]  Limpar conversa
 ```
 
 ### 7.18 `.esqueleto-ia` (carregamento — reservado para IA real)
@@ -759,7 +785,9 @@ oculta no desktop. `aria-hidden="true"` (decorativa).
 - Chat (T13): campo "Sua mensagem" com `<label>` e erro ligado por
   `aria-describedby`; contador de turnos com `role="status"` e
   `aria-live="polite"`; lista de mensagens com `role="log"`; avisos de
-  simulação e privacidade em `role="note"`.
+  simulação (badge) e privacidade em `role="note"`; chips em grupo com
+  legenda e alvo ≥ 44px; indicador "Assistente está pensando..." com
+  `role="status"`; foco inicial no campo e rolagem até a última mensagem.
 - Checkbox de sugestão com `<label>` associado e alvo ≥ 44px.
 - Contador de selecionadas com `role="status"` e `aria-live="polite"`.
 - Esqueleto (reservado à IA real) com `role="status"` e texto oculto
@@ -873,7 +901,7 @@ Cada tela de `NAVEGACAO.md` usa apenas estes blocos:
 | Trilhas | abas, grade com ✦ 1 cartão--destaque + demais comuns, progresso |
 | Detalhe da trilha | cabeçalho + progresso, ✦ caminho, ✦ momento (se 100%), ✦ badge .origem-ia (lavanda = IA no badge, ao lado de atividades sugeridas por IA) |
 | Formulários | campos, resumo de erros, botões primário/discreto |
-| IA — chat (T13) | ✦ container .ia-form, alertas de simulação (.alerta--aviso) e privacidade (.alerta--info), lista de mensagens com estilos locais, campo "Sua mensagem" |
+| IA — chat (T13) | ✦ container .ia-form, badge de simulação, alerta de privacidade (.alerta--info), lista de mensagens com estilos locais (bolhas até 70%), chips de sugestão rápida, indicador de envio, campo "Sua mensagem" |
 | IA — revisar (T14) | ✦ lista .sugestao, ✦ .sugestoes__barra, alerta de sugestões do MVP (lavanda = IA) |
 | Erro | estado vazio grande, botão de saída |
 

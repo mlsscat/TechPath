@@ -582,11 +582,13 @@ com http:// ou https://"; "Não foi possível adicionar a atividade."
 
 **Conteúdo:** chat curto e simulado do MVP, com no máximo 6 mensagens da
 usuária; a conversa fica apenas na sessão PHP e não é gravada em banco.
-Aviso visível: "Assistente de exemplo do MVP; a integração com IA real está
-pendente." Aviso de privacidade: "Não envie seu nome, e-mail ou outros
-dados pessoais. Compartilhe apenas a área, o nível e o objetivo de estudo."
-A tela mostra a trilha e a área como contexto (nível aparece como "não
-informado" quando não há esse dado).
+Aviso de exemplo como badge discreto no topo: "Assistente de exemplo do MVP;
+a integração com IA real está pendente." Aviso de privacidade: "Não envie
+seu nome, e-mail ou outros dados pessoais. Compartilhe apenas a área, o nível
+e o objetivo de estudo." A tela mostra trilha, área e nível detectado na
+conversa (ou "não informado") como contexto. Balões da usuária ficam à
+direita em rosa claro; os do assistente à esquerda em branco com borda,
+largura máxima de ~70%.
 
 **Campos**
 
@@ -594,27 +596,40 @@ informado" quando não há esse dado).
 |-------|------|--------|
 | Sua mensagem | textarea | obrigatório, 1–500 caracteres |
 
-**Botões:** "Enviar mensagem" (primário); "Gerar sugestões a partir da
-conversa" (aparece após a primeira mensagem); "Encerrar conversa"; "←
-Voltar para a trilha".
+Abaixo do campo há chips de sugestão rápida: "Frontend", "Dados", "Design",
+"Por onde começar" e "Quero praticar"; clicar preenche e envia a mensagem.
+Ao enviar, aparece o indicador "Assistente está pensando...". A página faz
+auto-scroll até a última mensagem e foca o campo ao abrir.
 
-**Mensagens:** "Escreva uma mensagem para continuar."; "Você atingiu o
-limite de 6 mensagens desta conversa. Gere as sugestões ou encerre para
-começar outra."; "Sessão expirada. Tente novamente."; "Não foi possível
-gerar sugestões. Tente novamente."
+**Botões:** "Enviar mensagem" (primário); "Gerar sugestões a partir da
+conversa" (primário, sempre visível); "Limpar conversa" (discreto); "←
+Voltar para a trilha" (também limpa a conversa).
+
+**Mensagens:** "Escreva uma mensagem para continuar."; "Limite de 6
+mensagens atingido. Gere as sugestões a partir da conversa ou limpe a
+conversa para começar outra."; "Sessão expirada. Tente novamente."; "Não foi
+possível gerar sugestões. Tente novamente."; "Envie ao menos uma mensagem
+antes de gerar sugestões."
 
 **Estados**
 
 - **Conversa vazia:** mensagem inicial do assistente de exemplo.
-- **Conversa:** turnos da usuária e respostas locais curtas escolhidas por
-  palavras-chave (área, "como começar", "prática", "teoria" etc.).
+- **Conversa:** turnos da usuária e respostas locais curtas do gerador
+  `includes/ia_exemplos.php`. O texto é normalizado (minúsculas, sem acentos,
+  hífen vira espaço) e a área/nível são detectados por sinônimos ("front-end"
+  reconhece Frontend). Com área reconhecida, responde com 2–3 sugestões
+  específicas (título + descrição); com "por onde começar", devolve plano curto
+  em 3 passos; sem área, pede uma informação que falta em vez de repetir a
+  frase genérica. As sugestões montadas ficam guardadas na sessão para T14.
+- **Variação:** respostas seguidas sem área não repetem a mesma frase; o
+  gerador avança entre variantes/etapas.
 - **Limite:** ao chegar a 6 mensagens, o campo dá lugar ao aviso com os
-  botões de gerar sugestões e encerrar.
+  botões de gerar sugestões e limpar conversa.
 - **Sucesso:** POST → Redirect → GET; recarregar não duplica mensagens.
-- **Gerar sugestões:** monta até 3 sugestões de exemplo, limpa a conversa
-  da sessão e redireciona para T14.
-- **Sair:** "Voltar para a trilha" ou "Encerrar conversa" limpa a conversa
-  da sessão.
+- **Gerar sugestões:** usa as sugestões guardadas na sessão (ou monta até 3
+  específicas da área), limpa a conversa da sessão e redireciona para T14.
+- **Limpar ou sair:** "Limpar conversa" ou "Voltar para a trilha" apaga
+  conversa e sugestões da sessão.
 - **Sem permissão:** 404.
 
 ### T14 — Revisar sugestões (`ia/revisar.php?trilha=`)
