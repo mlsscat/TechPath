@@ -284,12 +284,12 @@ futura.
   - Verificar: percorrer o fluxo principal só com o teclado.
 - [ ] **7.3** Testar responsividade nas larguras 360px, 768px e 1280px.
   - Verificar: sem rolagem horizontal e sem elementos sobrepostos.
-- [ ] **7.4** Escrever `README.md` com instalação, banco, `.env` e execução.
+- [x] **7.4** Escrever `README.md` com instalação, banco, `.env` e execução.
   - Verificar: seguir o README do zero em uma pasta limpa funciona.
 - [ ] **7.5** Executar o roteiro de teste ponta a ponta (cadastro → área →
       trilha → atividades → progresso → IA → logout).
   - Verificar: todas as etapas passam sem erro no log do PHP.
-- [ ] **7.6** Revisão final do código e limpeza de arquivos temporários.
+- [x] **7.6** Revisão final do código e limpeza de arquivos temporários.
   - Verificar: `git status` limpo, sem arquivos de teste esquecidos.
 
 ---

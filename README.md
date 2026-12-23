@@ -447,7 +447,7 @@ Checklist de produção:
 | Fase 5 — Progresso e painel | Concluída | Cálculo de progresso, detalhe da trilha e painel. |
 | Fase 6.5 — Refatoração POO | Concluída | Classes `Database`, `Usuario`, `Area`, `Trilha` e `Atividade`. |
 | Fase 6 — IA | Pendente | Telas prontas com dados de exemplo; integração com o provedor e back-end pendentes. |
-| Fase 7 — Qualidade e entrega | Em andamento | 7.4 (README) concluída; demais tarefas ainda em verificação. |
+| Fase 7 — Qualidade e entrega | Em andamento | 7.4 (README) e 7.6 (revisão final/limpeza) concluídas; 7.1, 7.2, 7.3 e 7.5 pendentes. |
 | Tema 13 — Pesquisa, filtros e API JSON | Pendente | Registrado no `PLANO.md` (Fase 8 futura). |
 | Tema 17 — Publicação e documentação | Pendente | Registrado no `PLANO.md` (Fase 10 futura; deploy). |
 | Tema 18 — Validação e apresentação | Pendente | Registrado no `PLANO.md` (Fase 11 futura). |
