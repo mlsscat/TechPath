@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Area.php';
 
 /*
  * T3 — Áreas (DESIGN.md §7.3/§7.5, NAVEGACAO.md §4).
@@ -24,11 +25,7 @@ $erro_areas = '';
 $areas = [];
 
 try {
-    $consulta = $pdo->prepare(
-        'SELECT id, nome, slug, descricao FROM areas ORDER BY nome'
-    );
-    $consulta->execute();
-    $areas = $consulta->fetchAll();
+    $areas = Area::listar();
 } catch (PDOException $erro) {
     error_log('Falha ao carregar áreas: ' . $erro->getMessage());
     $erro_areas = 'Não foi possível carregar as áreas. Tente novamente.';

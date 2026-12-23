@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Area.php';
 
 /*
  * T4 — Detalhe da área (DESIGN.md §4/§7.5, NAVEGACAO.md §4).
@@ -29,15 +30,9 @@ if ($id === false || $id === null || $id <= 0) {
     http_response_code(404);
 } else {
     try {
-        $consulta = $pdo->prepare(
-            'SELECT id, nome, slug, descricao, conteudo FROM areas WHERE id = :id'
-        );
-        $consulta->execute(['id' => $id]);
-        $registro = $consulta->fetch();
+        $area = Area::buscar_por_id($id);
 
-        if ($registro !== false) {
-            $area = $registro;
-        } else {
+        if ($area === null) {
             http_response_code(404);
         }
     } catch (PDOException $erro) {
