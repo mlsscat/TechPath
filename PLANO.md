@@ -276,7 +276,7 @@ futura.
 
 ### Fase 7 — Qualidade e entrega
 
-- [ ] **7.1** Revisar segurança: SQL injection, XSS, CSRF, sessão, uploads
+- [x] **7.1** Revisar segurança: SQL injection, XSS, CSRF, sessão, uploads
       (se houver), mensagens de erro em produção.
   - Verificar: checklist de segurança preenchido no README.
 - [ ] **7.2** Revisar acessibilidade básica: labels, foco visível, contraste,
