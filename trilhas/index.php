@@ -230,7 +230,7 @@ require __DIR__ . '/../includes/header.php';
 
                         <div class="cartao__acoes">
                             <div class="cartao__acoes-principais">
-                                <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/personalizar.php?id=' . (int) $modelo['id'])); ?>">Personalizar</a>
+                                <a class="btn btn--secundario btn--compacto" href="<?php echo e($url('trilhas/personalizar.php?modelo=' . (int) $modelo['id'])); ?>">Personalizar</a>
                             </div>
                         </div>
                     </article>
