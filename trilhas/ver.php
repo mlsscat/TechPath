@@ -5,7 +5,6 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
-require __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/classes/Trilha.php';
 require_once __DIR__ . '/../includes/classes/Atividade.php';
 
@@ -14,7 +13,7 @@ require_once __DIR__ . '/../includes/classes/Atividade.php';
  * NAVEGACAO.md §4).
  *
  * Lê a trilha e as atividades do banco. A usuária vê apenas as próprias
- * trilhas ou uma trilha modelo; o progresso vem de calcular_progresso(),
+ * trilhas ou uma trilha modelo; o progresso vem de Trilha::calcular_progresso(),
  * que usa as atividades concluídas.
  */
 
