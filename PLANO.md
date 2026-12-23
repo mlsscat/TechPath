@@ -286,7 +286,7 @@ futura.
   - Verificar: sem rolagem horizontal e sem elementos sobrepostos.
 - [x] **7.4** Escrever `README.md` com instalação, banco, `.env` e execução.
   - Verificar: seguir o README do zero em uma pasta limpa funciona.
-- [ ] **7.5** Executar o roteiro de teste ponta a ponta (cadastro → área →
+- [x] **7.5** Executar o roteiro de teste ponta a ponta (cadastro → área →
       trilha → atividades → progresso → IA → logout).
   - Verificar: todas as etapas passam sem erro no log do PHP.
 - [x] **7.6** Revisão final do código e limpeza de arquivos temporários.
