@@ -11,10 +11,11 @@ require_once __DIR__ . '/../includes/ia_exemplos.php';
 /*
  * T13 — Assistente/chat (DESIGN.md §7.17, NAVEGACAO.md §4).
  *
- * Chat curto e simulado do MVP. A conversa vive apenas na sessão PHP, sem
- * tabela de histórico, e no máximo 6 mensagens da usuária são aceitas. O
- * botão "Gerar sugestões a partir da conversa" usa o gerador local e leva
- * para ia/revisar.php. A integração com IA real fica para a Fase 6.
+ * Assistente acadêmico: chat curto com gerador local. A conversa vive
+ * apenas na sessão PHP, sem tabela de histórico, e no máximo 6 mensagens da
+ * usuária são aceitas. O botão "Gerar sugestões a partir da conversa" usa o
+ * gerador local e leva para ia/revisar.php. A integração com IA real fica
+ * para a Fase 6.
  */
 
 if (!function_exists('e')) {
@@ -317,7 +318,7 @@ $pagina_ativa = 'trilhas';
 require __DIR__ . '/../includes/header.php';
 ?>
 <style>
-    /* Estilos locais da T13 — chat simulado (DESIGN.md §7.17). */
+    /* Estilos locais da T13 — Assistente acadêmico (DESIGN.md §7.17). */
     .ia-chat {
         max-width: 720px;
     }
@@ -334,18 +335,22 @@ require __DIR__ . '/../includes/header.php';
     }
 
     .ia-chat__badge {
-        display: inline-flex;
-        align-items: center;
-        gap: var(--esp-2);
+        display: flex;
+        flex-direction: column;
+        gap: var(--esp-1);
         margin: 0 0 var(--esp-4);
-        padding: var(--esp-1) var(--esp-3);
-        border: 1px solid var(--cor-ia-borda);
-        border-radius: 999px;
-        background: var(--cor-ia-clara);
-        color: var(--cor-info);
-        font-size: 0.8125rem;
-        font-weight: 600;
-        line-height: 1.4;
+        padding: var(--esp-2) var(--esp-3);
+        border-left: 4px solid var(--cor-ceu);
+        border-radius: var(--raio-md);
+        background: var(--cor-ceu-clara);
+        color: var(--cor-texto);
+        font-size: 0.875rem;
+        line-height: 1.5;
+    }
+
+    .ia-chat__badge-titulo {
+        font-size: 0.9375rem;
+        font-weight: 700;
     }
 
     .ia-chat__janela {
@@ -521,10 +526,10 @@ require __DIR__ . '/../includes/header.php';
                 </div>
             </header>
 
-            <p class="ia-chat__badge" role="note">
-                <span aria-hidden="true">✦</span>
-                <?php echo e(ia_aviso_simulacao()); ?>
-            </p>
+            <div class="ia-chat__badge" role="note">
+                <strong class="ia-chat__badge-titulo">Assistente acadêmico</strong>
+                <span>Respostas geradas localmente para fins de estudo.</span>
+            </div>
 
             <div class="alerta alerta--info ia-form__privacidade" role="note">
                 <span aria-hidden="true">i</span>
