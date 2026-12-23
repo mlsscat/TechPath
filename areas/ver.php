@@ -226,23 +226,59 @@ require __DIR__ . '/../includes/header.php';
 
             <div class="detalhe-area__conteudo">
                 <?php
-                $paragrafos = preg_split(
-                    '/\R{2,}/',
-                    trim((string) $area['conteudo'])
-                );
-
-                if ($paragrafos === false) {
-                    $paragrafos = [(string) $area['conteudo']];
-                }
+                $secoes_area = [
+                    [
+                        'campo' => 'o_que_e',
+                        'id' => 'secao-o-que-e',
+                        'titulo' => 'O que é',
+                    ],
+                    [
+                        'campo' => 'onde_atuar',
+                        'id' => 'secao-onde-atuar',
+                        'titulo' => 'Onde atuar',
+                    ],
+                    [
+                        'campo' => 'conhecimentos',
+                        'id' => 'secao-conhecimentos',
+                        'titulo' => 'Conhecimentos',
+                    ],
+                    [
+                        'campo' => 'exemplos_praticos',
+                        'id' => 'secao-exemplos-praticos',
+                        'titulo' => 'Exemplos práticos',
+                    ],
+                    [
+                        'campo' => 'por_onde_comecar',
+                        'id' => 'secao-por-onde-comecar',
+                        'titulo' => 'Por onde começar',
+                    ],
+                ];
                 ?>
-                <section class="detalhe-area__secao" aria-labelledby="secao-o-que-e">
-                    <h2 id="secao-o-que-e">O que é</h2>
-                    <?php foreach ($paragrafos as $paragrafo): ?>
-                        <?php if ($paragrafo !== ''): ?>
-                            <p><?php echo e($paragrafo); ?></p>
-                        <?php endif; ?>
-                    <?php endforeach; ?>
-                </section>
+                <?php foreach ($secoes_area as $secao_area): ?>
+                    <?php
+                    $texto_secao = isset($area[$secao_area['campo']])
+                        ? trim((string) $area[$secao_area['campo']])
+                        : '';
+
+                    if ($texto_secao === '') {
+                        continue;
+                    }
+
+                    $paragrafos = preg_split('/\R{2,}/', $texto_secao);
+
+                    if ($paragrafos === false) {
+                        $paragrafos = [$texto_secao];
+                    }
+                    ?>
+                    <section class="detalhe-area__secao" aria-labelledby="<?php echo e($secao_area['id']); ?>">
+                        <h2 id="<?php echo e($secao_area['id']); ?>"><?php echo e($secao_area['titulo']); ?></h2>
+                        <?php foreach ($paragrafos as $paragrafo): ?>
+                            <?php if (trim($paragrafo) !== ''): ?>
+                                <p><?php echo e(trim($paragrafo)); ?></p>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </section>
+                <?php endforeach; ?>
             </div>
 
             <div class="detalhe-area__cta">

@@ -51,7 +51,10 @@ class Area
         $pdo = Database::conexao();
 
         $consulta = $pdo->prepare(
-            'SELECT id, nome, slug, descricao, conteudo FROM areas WHERE id = :id'
+            'SELECT id, nome, slug, descricao, conteudo,
+                    o_que_e, onde_atuar, conhecimentos,
+                    exemplos_praticos, por_onde_comecar
+             FROM areas WHERE id = :id'
         );
         $consulta->execute(['id' => $id]);
         $registro = $consulta->fetch();
