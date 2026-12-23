@@ -20,22 +20,7 @@ if (!csrf_validar()) {
     exit;
 }
 
-$_SESSION = [];
-
-if (ini_get('session.use_cookies')) {
-    $parametros_cookie = session_get_cookie_params();
-    setcookie(
-        session_name(),
-        '',
-        time() - 42000,
-        $parametros_cookie['path'],
-        $parametros_cookie['domain'],
-        $parametros_cookie['secure'],
-        $parametros_cookie['httponly']
-    );
-}
-
-session_destroy();
+Usuario::sair();
 
 header('Location: login.php');
 exit;

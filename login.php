@@ -29,26 +29,9 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
         }
 
         if (count($erros) === 0) {
-            $consulta = $pdo->prepare(
-                'SELECT id, nome, email, senha_hash FROM users ' .
-                'WHERE email = :email LIMIT 1'
-            );
-            $consulta->execute([':email' => $email]);
-
-            $usuario = $consulta->fetch();
-
-            if ($usuario === false || !password_verify($senha, (string) $usuario['senha_hash'])) {
+            if (!Usuario::autenticar($email, $senha)) {
                 $erro_login = 'E-mail ou senha incorretos.';
             } else {
-                session_regenerate_id(true);
-
-                unset($_SESSION['csrf_token']);
-                csrf_token();
-
-                $_SESSION['user_id'] = (int) $usuario['id'];
-                $_SESSION['nome'] = (string) $usuario['nome'];
-                $_SESSION['email'] = (string) $usuario['email'];
-
                 header('Location: painel.php');
                 exit;
             }

@@ -20,64 +20,21 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
             ? trim((string) $_POST['confirmar_senha'])
             : '';
 
-        if ($nome === '') {
-            $erros['nome'] = 'Informe seu nome.';
-        } elseif (mb_strlen($nome, 'UTF-8') > 100) {
-            $erros['nome'] = 'O nome deve ter no máximo 100 caracteres.';
-        }
-
-        if ($email === '') {
-            $erros['email'] = 'Informe um e-mail válido.';
-        } elseif (mb_strlen($email, 'UTF-8') > 255) {
-            $erros['email'] = 'O e-mail deve ter no máximo 255 caracteres.';
-        } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
-            $erros['email'] = 'Informe um e-mail válido.';
-        }
-
-        if (mb_strlen($senha, 'UTF-8') < 8) {
-            $erros['senha'] = 'A senha precisa ter pelo menos 8 caracteres.';
-        }
-
-        if ($confirmar_senha !== $senha) {
-            $erros['confirmar_senha'] = 'As senhas não coincidem.';
-        }
+        $erros = Usuario::validar_cadastro(
+            $nome,
+            $email,
+            $senha,
+            $confirmar_senha
+        );
 
         if (count($erros) === 0) {
-            $consulta = $pdo->prepare(
-                'SELECT 1 FROM users WHERE email = :email LIMIT 1'
-            );
-            $consulta->execute([':email' => $email]);
-
-            if ($consulta->fetchColumn() !== false) {
+            if (!Usuario::cadastrar($nome, $email, $senha)) {
                 $erros['email'] = 'Este e-mail já está cadastrado.';
-            }
-        }
-
-        if (count($erros) === 0) {
-            $hash = password_hash($senha, PASSWORD_DEFAULT);
-
-            $inserir = $pdo->prepare(
-                'INSERT INTO users (nome, email, senha_hash) ' .
-                'VALUES (:nome, :email, :hash)'
-            );
-
-            try {
-                $inserir->execute([
-                    ':nome' => $nome,
-                    ':email' => $email,
-                    ':hash' => $hash,
-                ]);
-
+            } else {
                 $_SESSION['flash'] = 'Conta criada! Faça login para continuar.';
 
                 header('Location: login.php');
                 exit;
-            } catch (PDOException $erro) {
-                if ((string) $erro->getCode() === '23000') {
-                    $erros['email'] = 'Este e-mail já está cadastrado.';
-                } else {
-                    throw $erro;
-                }
             }
         }
     }
