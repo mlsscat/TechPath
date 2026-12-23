@@ -1,6 +1,9 @@
 # Dependências (reconstruídas com npm install)
 node_modules/
 
+# CSS gerado pelo build do Tailwind + FlyonUI
+assets/css/tailwind.build.css
+
 # Ambiente / segredos
 .env
 *.log

@@ -1,0 +1,20 @@
+/*
+ * Entrada do build do Tailwind CSS + FlyonUI.
+ * Compilado por `npm run build` para assets/css/tailwind.build.css.
+ * O estilo próprio do TechPath continua em assets/css/style.css.
+ */
+
+@import "tailwindcss";
+
+@plugin "flyonui";
+
+@source "../../*.php";
+@source "../../areas/*.php";
+@source "../../trilhas/*.php";
+@source "../../atividades/*.php";
+@source "../../ia/*.php";
+@source "../../includes/**/*.php";
+@source "../../assets/js/*.js";
+@source "../../node_modules/flyonui/dist/index.js";
+
+@import "../../node_modules/flyonui/variants.css";
