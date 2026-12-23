@@ -6,6 +6,8 @@ exigir_login();
 
 require __DIR__ . '/../includes/db.php';
 require __DIR__ . '/../includes/functions.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
+require_once __DIR__ . '/../includes/classes/Atividade.php';
 
 /*
  * T7 — Detalhe da trilha (DESIGN.md §7.4/§7.5/§7.12/§7.13/§7.14/§7.19,
@@ -37,36 +39,16 @@ if ($id === false || $id === null || $id <= 0) {
     http_response_code(404);
 } else {
     try {
-        $consulta = $pdo->prepare(
-            'SELECT t.id, t.titulo, t.descricao, t.area_id, t.is_template, ' .
-            'a.nome AS area_nome ' .
-            'FROM trails t ' .
-            'LEFT JOIN areas a ON a.id = t.area_id ' .
-            'WHERE t.id = :id ' .
-            'AND (t.user_id = :user_id OR t.is_template = 1) ' .
-            'LIMIT 1'
-        );
-        $consulta->execute([
-            'id' => $id,
-            'user_id' => (int) $_SESSION['user_id'],
-        ]);
-        $registro = $consulta->fetch();
+        $registro = Trilha::buscar_para_usuaria($id, (int) $_SESSION['user_id']);
 
-        if ($registro === false) {
+        if ($registro === null) {
             http_response_code(404);
         } else {
             $trilha = $registro;
 
-            $consulta = $pdo->prepare(
-                'SELECT id, titulo, link, status, ordem, origem_ia ' .
-                'FROM activities ' .
-                'WHERE trail_id = :id ' .
-                'ORDER BY ordem ASC, id ASC'
-            );
-            $consulta->execute(['id' => $id]);
-            $atividades = $consulta->fetchAll();
+            $atividades = Atividade::listar_da_trilha($id);
 
-            $progresso = calcular_progresso($id, $pdo);
+            $progresso = Trilha::calcular_progresso($id, $pdo);
             $total = $progresso['total'];
             $concluidas = $progresso['concluidas'];
             $percentual = $progresso['pct'];

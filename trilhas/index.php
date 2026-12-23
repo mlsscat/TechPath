@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
 
 /*
  * T6 — Minhas trilhas (DESIGN.md §7.4/§7.5/§7.11, NAVEGACAO.md §4).
@@ -34,31 +35,8 @@ $trilhas = [];
 $modelos = [];
 
 try {
-    $consulta = $pdo->prepare(
-        'SELECT t.id, t.titulo, t.descricao, t.area_id, t.is_template, ' .
-        't.criado_em, t.atualizado_em, a.nome AS area_nome, ' .
-        '(SELECT COUNT(*) FROM activities at WHERE at.trail_id = t.id) ' .
-        'AS total_atividades, ' .
-        '(SELECT COUNT(*) FROM activities at WHERE at.trail_id = t.id ' .
-        "AND at.status = 'concluida') AS concluidas_atividades " .
-        'FROM trails t ' .
-        'LEFT JOIN areas a ON a.id = t.area_id ' .
-        'WHERE t.user_id = :user_id ' .
-        'ORDER BY t.atualizado_em DESC'
-    );
-    $consulta->execute(['user_id' => $usuaria_id]);
-    $trilhas = $consulta->fetchAll();
-
-    $consulta = $pdo->prepare(
-        'SELECT t.id, t.titulo, t.descricao, t.area_id, t.is_template, ' .
-        'a.nome AS area_nome ' .
-        'FROM trails t ' .
-        'LEFT JOIN areas a ON a.id = t.area_id ' .
-        'WHERE t.is_template = 1 ' .
-        'ORDER BY t.titulo'
-    );
-    $consulta->execute();
-    $modelos = $consulta->fetchAll();
+    $trilhas = Trilha::listar_da_usuaria($usuaria_id);
+    $modelos = Trilha::listar_modelos();
 } catch (PDOException $erro) {
     error_log('Falha ao carregar trilhas: ' . $erro->getMessage());
     $erro_trilhas = 'Não foi possível carregar as trilhas. Tente novamente.';

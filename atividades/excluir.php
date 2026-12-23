@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Atividade.php';
 
 /*
  * Exclusão de atividade via POST.
@@ -38,20 +39,9 @@ if ($id === false || $id === null || $id <= 0) {
 }
 
 try {
-    $consulta = $pdo->prepare(
-        'SELECT a.id, a.trail_id ' .
-        'FROM activities a ' .
-        'INNER JOIN trails t ON t.id = a.trail_id ' .
-        'WHERE a.id = :id AND t.user_id = :user_id AND t.is_template = 0 ' .
-        'LIMIT 1'
-    );
-    $consulta->execute([
-        'id' => $id,
-        'user_id' => (int) $_SESSION['user_id'],
-    ]);
-    $registro = $consulta->fetch();
+    $registro = Atividade::buscar_da_usuaria($id, (int) $_SESSION['user_id']);
 
-    if ($registro === false) {
+    if ($registro === null) {
         $_SESSION['flash_erro'] = 'Atividade não encontrada.';
         header('Location: ' . $url_lista);
         exit;
@@ -59,13 +49,7 @@ try {
 
     $trail_id = (int) $registro['trail_id'];
 
-    $excluir = $pdo->prepare(
-        'DELETE FROM activities WHERE id = :id AND trail_id = :trail_id'
-    );
-    $excluir->execute([
-        'id' => $id,
-        'trail_id' => $trail_id,
-    ]);
+    Atividade::excluir($id, $trail_id);
 
     $_SESSION['flash'] = 'Atividade excluída.';
 

@@ -5,6 +5,8 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
+require_once __DIR__ . '/../includes/classes/Atividade.php';
 
 /*
  * T11 — Criar atividade (DESIGN.md §7.1/§7.2, NAVEGACAO.md §4).
@@ -34,18 +36,9 @@ if ($trail_id === false || $trail_id === null || $trail_id <= 0) {
     http_response_code(404);
 } else {
     try {
-        $consulta = $pdo->prepare(
-            'SELECT id, titulo FROM trails ' .
-            'WHERE id = :id AND user_id = :user_id AND is_template = 0 ' .
-            'LIMIT 1'
-        );
-        $consulta->execute([
-            'id' => $trail_id,
-            'user_id' => (int) $_SESSION['user_id'],
-        ]);
-        $registro = $consulta->fetch();
+        $registro = Trilha::buscar_propria($trail_id, (int) $_SESSION['user_id']);
 
-        if ($registro === false) {
+        if ($registro === null) {
             http_response_code(404);
         } else {
             $trilha = $registro;
@@ -98,24 +91,7 @@ if (
 
         if (count($erros) === 0) {
             try {
-                $consulta = $pdo->prepare(
-                    'SELECT COALESCE(MAX(ordem), 0) + 1 FROM activities ' .
-                    'WHERE trail_id = :trail_id'
-                );
-                $consulta->execute(['trail_id' => $trail_id]);
-                $ordem = (int) $consulta->fetchColumn();
-
-                $inserir = $pdo->prepare(
-                    'INSERT INTO activities (trail_id, titulo, link, status, ' .
-                    'ordem, origem_ia) VALUES (:trail_id, :titulo, :link, ' .
-                    "'pendente', :ordem, 0)"
-                );
-                $inserir->execute([
-                    'trail_id' => $trail_id,
-                    'titulo' => $titulo_atividade,
-                    'link' => $link_material === '' ? null : $link_material,
-                    'ordem' => $ordem,
-                ]);
+                Atividade::criar($trail_id, $titulo_atividade, $link_material);
 
                 $_SESSION['flash'] = 'Atividade adicionada!';
 

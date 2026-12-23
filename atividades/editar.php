@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Atividade.php';
 
 /*
  * T12 — Editar atividade (DESIGN.md §7.1/§7.2, NAVEGACAO.md §4).
@@ -33,21 +34,9 @@ if ($id === false || $id === null || $id <= 0) {
     http_response_code(404);
 } else {
     try {
-        $consulta = $pdo->prepare(
-            'SELECT a.id, a.trail_id, a.titulo, a.link, a.status, a.ordem, ' .
-            't.titulo AS trail_titulo ' .
-            'FROM activities a ' .
-            'INNER JOIN trails t ON t.id = a.trail_id ' .
-            'WHERE a.id = :id AND t.user_id = :user_id AND t.is_template = 0 ' .
-            'LIMIT 1'
-        );
-        $consulta->execute([
-            'id' => $id,
-            'user_id' => (int) $_SESSION['user_id'],
-        ]);
-        $registro = $consulta->fetch();
+        $registro = Atividade::buscar_para_edicao($id, (int) $_SESSION['user_id']);
 
-        if ($registro === false) {
+        if ($registro === null) {
             http_response_code(404);
         } else {
             $atividade = $registro;
@@ -104,16 +93,12 @@ if (
 
         if (count($erros) === 0) {
             try {
-                $atualizar = $pdo->prepare(
-                    'UPDATE activities SET titulo = :titulo, link = :link ' .
-                    'WHERE id = :id AND trail_id = :trail_id'
+                Atividade::atualizar(
+                    $id,
+                    (int) $atividade['trail_id'],
+                    $titulo_atividade,
+                    $link_material
                 );
-                $atualizar->execute([
-                    'titulo' => $titulo_atividade,
-                    'link' => $link_material === '' ? null : $link_material,
-                    'id' => $id,
-                    'trail_id' => (int) $atividade['trail_id'],
-                ]);
 
                 $_SESSION['flash'] = 'Atividade atualizada!';
 

@@ -5,6 +5,7 @@ require __DIR__ . '/includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/includes/db.php';
+require_once __DIR__ . '/includes/classes/Trilha.php';
 
 /*
  * T5 — Painel (DESIGN.md §7.4/§7.11, NAVEGACAO.md §4).
@@ -28,20 +29,7 @@ $trilhas = [];
 $erro_painel = '';
 
 try {
-    $consulta = $pdo->prepare(
-        'SELECT t.id, t.titulo, t.descricao, t.area_id, t.atualizado_em, ' .
-        'a.nome AS area_nome, ' .
-        'COUNT(act.id) AS total, ' .
-        "COALESCE(SUM(CASE WHEN act.status = 'concluida' THEN 1 ELSE 0 END), 0) AS concluidas " .
-        'FROM trails t ' .
-        'LEFT JOIN areas a ON a.id = t.area_id ' .
-        'LEFT JOIN activities act ON act.trail_id = t.id ' .
-        'WHERE t.user_id = :user_id AND t.is_template = 0 ' .
-        'GROUP BY t.id ' .
-        'ORDER BY t.atualizado_em DESC'
-    );
-    $consulta->execute(['user_id' => $usuaria_id]);
-    $trilhas = $consulta->fetchAll();
+    $trilhas = Trilha::listar_do_painel($usuaria_id);
 } catch (PDOException $erro) {
     error_log('Falha ao carregar o painel: ' . $erro->getMessage());
     $erro_painel = 'Não foi possível carregar o painel. Tente novamente.';

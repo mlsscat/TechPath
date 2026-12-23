@@ -5,6 +5,8 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Area.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
 
 /*
  * T8 — Criar trilha (DESIGN.md §7.1/§7.2/§7.6, NAVEGACAO.md §3.4/§4).
@@ -28,9 +30,7 @@ $area_id = null;
 $areas = [];
 
 try {
-    $consulta = $pdo->prepare('SELECT id, nome FROM areas ORDER BY nome');
-    $consulta->execute();
-    $areas = $consulta->fetchAll();
+    $areas = Area::listar_resumidas();
 } catch (PDOException $erro) {
     error_log('Falha ao carregar áreas: ' . $erro->getMessage());
     $erros['geral'] = 'Não foi possível carregar as áreas. Tente novamente.';
@@ -84,12 +84,7 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
 
         if ($area_id !== null && !isset($erros['area_id'])) {
             try {
-                $consulta = $pdo->prepare(
-                    'SELECT 1 FROM areas WHERE id = :id LIMIT 1'
-                );
-                $consulta->execute(['id' => $area_id]);
-
-                if ($consulta->fetchColumn() === false) {
+                if (!Area::existe($area_id)) {
                     $erros['area_id'] = 'A área selecionada não existe.';
                     $area_id = null;
                 }
@@ -102,17 +97,12 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
 
         if (count($erros) === 0) {
             try {
-                $inserir = $pdo->prepare(
-                    'INSERT INTO trails (user_id, area_id, titulo, descricao, ' .
-                    'is_template) VALUES (:user_id, :area_id, :titulo, ' .
-                    ':descricao, 0)'
+                Trilha::criar(
+                    (int) $_SESSION['user_id'],
+                    $area_id,
+                    $titulo_trilha,
+                    $descricao
                 );
-                $inserir->execute([
-                    'user_id' => (int) $_SESSION['user_id'],
-                    'area_id' => $area_id,
-                    'titulo' => $titulo_trilha,
-                    'descricao' => $descricao,
-                ]);
 
                 $_SESSION['flash'] = 'Trilha criada! Agora adicione atividades.';
 

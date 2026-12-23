@@ -5,6 +5,8 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Area.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
 
 /*
  * T9 — Editar trilha (DESIGN.md §7.1/§7.2, NAVEGACAO.md §4).
@@ -36,19 +38,9 @@ if ($id === false || $id === null || $id <= 0) {
     http_response_code(404);
 } else {
     try {
-        $consulta = $pdo->prepare(
-            'SELECT id, titulo, descricao, area_id, is_template ' .
-            'FROM trails ' .
-            'WHERE id = :id AND user_id = :user_id AND is_template = 0 ' .
-            'LIMIT 1'
-        );
-        $consulta->execute([
-            'id' => $id,
-            'user_id' => (int) $_SESSION['user_id'],
-        ]);
-        $registro = $consulta->fetch();
+        $registro = Trilha::buscar_para_edicao($id, (int) $_SESSION['user_id']);
 
-        if ($registro === false) {
+        if ($registro === null) {
             http_response_code(404);
         } else {
             $trilha = $registro;
@@ -58,9 +50,7 @@ if ($id === false || $id === null || $id <= 0) {
                 ? (int) $trilha['area_id']
                 : null;
 
-            $consulta = $pdo->prepare('SELECT id, nome FROM areas ORDER BY nome');
-            $consulta->execute();
-            $areas = $consulta->fetchAll();
+            $areas = Area::listar_resumidas();
         }
     } catch (PDOException $erro) {
         error_log('Falha ao carregar trilha para edição: ' . $erro->getMessage());
@@ -111,12 +101,7 @@ if (
 
         if ($area_id !== null && !isset($erros['area_id'])) {
             try {
-                $consulta = $pdo->prepare(
-                    'SELECT 1 FROM areas WHERE id = :id LIMIT 1'
-                );
-                $consulta->execute(['id' => $area_id]);
-
-                if ($consulta->fetchColumn() === false) {
+                if (!Area::existe($area_id)) {
                     $erros['area_id'] = 'A área selecionada não existe.';
                     $area_id = null;
                 }
@@ -129,18 +114,13 @@ if (
 
         if (count($erros) === 0) {
             try {
-                $atualizar = $pdo->prepare(
-                    'UPDATE trails SET titulo = :titulo, descricao = :descricao, ' .
-                    'area_id = :area_id, atualizado_em = CURRENT_TIMESTAMP ' .
-                    'WHERE id = :id AND user_id = :user_id'
+                Trilha::atualizar(
+                    $id,
+                    (int) $_SESSION['user_id'],
+                    $titulo_trilha,
+                    $descricao,
+                    $area_id
                 );
-                $atualizar->execute([
-                    'titulo' => $titulo_trilha,
-                    'descricao' => $descricao,
-                    'area_id' => $area_id,
-                    'id' => $id,
-                    'user_id' => (int) $_SESSION['user_id'],
-                ]);
 
                 $_SESSION['flash'] = 'Trilha atualizada!';
 

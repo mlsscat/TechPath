@@ -5,6 +5,7 @@ require __DIR__ . '/../includes/auth.php';
 exigir_login();
 
 require __DIR__ . '/../includes/db.php';
+require_once __DIR__ . '/../includes/classes/Trilha.php';
 
 /*
  * Exclusão de trilha via POST.
@@ -38,29 +39,13 @@ if ($id === false || $id === null || $id <= 0) {
 }
 
 try {
-    $consulta = $pdo->prepare(
-        'SELECT id FROM trails ' .
-        'WHERE id = :id AND user_id = :user_id AND is_template = 0 ' .
-        'LIMIT 1'
-    );
-    $consulta->execute([
-        'id' => $id,
-        'user_id' => (int) $_SESSION['user_id'],
-    ]);
-
-    if ($consulta->fetchColumn() === false) {
+    if (!Trilha::pertence_usuaria($id, (int) $_SESSION['user_id'])) {
         $_SESSION['flash_erro'] = 'Trilha não encontrada.';
         header('Location: ' . $url_lista);
         exit;
     }
 
-    $excluir = $pdo->prepare(
-        'DELETE FROM trails WHERE id = :id AND user_id = :user_id'
-    );
-    $excluir->execute([
-        'id' => $id,
-        'user_id' => (int) $_SESSION['user_id'],
-    ]);
+    Trilha::excluir($id, (int) $_SESSION['user_id']);
 
     $_SESSION['flash'] = 'Trilha excluída.';
 } catch (PDOException $erro) {
