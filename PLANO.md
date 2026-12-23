@@ -315,25 +315,25 @@ primeiro porque todas as demais dependem de saber quem é a usuária.
 > Refatoração incremental: **não altera banco, telas nem comportamento**.
 > Cada passo termina com `php -l` passando e o fluxo principal funcionando.
 
-- [ ] **6.5.1** Criar `includes/classes/` e mover a conexão PDO de
+- [x] **6.5.1** Criar `includes/classes/` e mover a conexão PDO de
       `includes/db.php` para uma classe `Database` (singleton ou estática).
       Manter `includes/db.php` como wrapper para não quebrar chamadas.
   - Verificar: `php -l` passa; login e painel continuam funcionando.
-- [ ] **6.5.2** Criar classe `Usuario` (cadastro, login, sessão,
+- [x] **6.5.2** Criar classe `Usuario` (cadastro, login, sessão,
       `exigir_login`) e substituir as funções equivalentes de
       `includes/auth.php` e `includes/functions.php`, mantendo wrappers
       onde houver muitas chamadas.
   - Verificar: cadastro → login → logout → painel sem regressão.
-- [ ] **6.5.3** Criar classe `Area` para o catálogo (`areas/index.php`,
+- [x] **6.5.3** Criar classe `Area` para o catálogo (`areas/index.php`,
       `areas/ver.php`).
   - Verificar: as 3 áreas do seed continuam abrindo com conteúdo próprio.
-- [ ] **6.5.4** Criar classes `Trilha` e `Atividade` com CRUD e
+- [x] **6.5.4** Criar classes `Trilha` e `Atividade` com CRUD e
       `calcular_progresso()`, migrando as funções de `includes/functions.php`.
   - Verificar: painel e detalhe da trilha mostram os mesmos números.
-- [ ] **6.5.5** Remover de `includes/functions.php` as funções já migradas
+- [x] **6.5.5** Remover de `includes/functions.php` as funções já migradas
       para classes.
   - Verificar: `git grep` não acha chamadas antigas; nenhuma função órfã.
-- [ ] **6.5.6** Rodar o roteiro ponta a ponta (cadastro → área → trilha →
+- [x] **6.5.6** Rodar o roteiro ponta a ponta (cadastro → área → trilha →
       atividade → progresso → logout) e confirmar que nada mudou visualmente.
   - Verificar: nenhum erro no log do PHP; `git status` limpo após commit.
 
