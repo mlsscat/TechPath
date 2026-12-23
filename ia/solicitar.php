@@ -68,6 +68,7 @@ require __DIR__ . '/../includes/header.php';
             action="<?php echo e($url('ia/solicitar.php?trilha=' . (int) $trilha_id)); ?>"
             method="post"
         >
+            <?php echo csrf_campo(); ?>
             <div class="campo">
                 <label class="campo__rotulo" for="area">Área de interesse *</label>
                 <select class="campo__controle" id="area" name="area" required>

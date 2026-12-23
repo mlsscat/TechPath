@@ -63,6 +63,7 @@ require __DIR__ . '/../includes/header.php';
             action="<?php echo e($url('ia/revisar.php?trilha=' . (int) $trilha_id)); ?>"
             method="post"
         >
+            <?php echo csrf_campo(); ?>
             <div class="sugestoes__barra">
                 <p class="sugestoes__contagem" id="sugestoes-contagem" role="status" aria-live="polite">
                     <strong id="sugestoes-selecionadas">0</strong>

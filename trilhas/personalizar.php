@@ -55,6 +55,7 @@ require __DIR__ . '/../includes/header.php';
         </div>
 
         <form class="formulario" action="personalizar.php" method="post" aria-labelledby="titulo-pagina">
+            <?php echo csrf_campo(); ?>
             <input type="hidden" name="modelo" value="<?php echo e($modelo['id']); ?>">
 
             <div class="campo">
