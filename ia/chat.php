@@ -40,6 +40,41 @@ function ia_chat_contar_turnos(array $mensagens): int
     return $total;
 }
 
+/**
+ * Guarda na sessão as sugestões montadas pelo assistente para a revisão.
+ */
+function ia_chat_salvar_sugestoes(int $trilha_id, array $sugestoes): void
+{
+    $lista = [];
+    $numero = 1;
+
+    foreach ($sugestoes as $sugestao) {
+        if (!is_array($sugestao)) {
+            continue;
+        }
+
+        $titulo = isset($sugestao['titulo']) ? trim((string) $sugestao['titulo']) : '';
+        $descricao = isset($sugestao['descricao'])
+            ? trim((string) $sugestao['descricao'])
+            : '';
+
+        if ($titulo === '') {
+            continue;
+        }
+
+        $lista[] = [
+            'id' => $numero,
+            'titulo' => $titulo,
+            'descricao' => $descricao,
+        ];
+        $numero++;
+    }
+
+    if (count($lista) > 0) {
+        $_SESSION['ia_sugestoes'][$trilha_id] = $lista;
+    }
+}
+
 $limite_turnos = 6;
 $limite_caracteres = 500;
 
@@ -163,15 +198,41 @@ if ($trilha !== null) {
             if (count($textos_da_usuaria) === 0) {
                 $erro_geral = 'Envie ao menos uma mensagem antes de gerar sugestões.';
             } else {
-                $sugestoes = ia_gerar_sugestoes($textos_da_usuaria, $contexto);
+                $sugestoes = [];
+                $guardadas = isset($_SESSION['ia_sugestoes'][$trilha_id]) &&
+                    is_array($_SESSION['ia_sugestoes'][$trilha_id])
+                    ? $_SESSION['ia_sugestoes'][$trilha_id]
+                    : [];
+
+                if (count($guardadas) > 0) {
+                    $sugestoes = $guardadas;
+                } else {
+                    $sugestoes = ia_gerar_sugestoes($textos_da_usuaria, $contexto);
+                }
+
                 $sugestoes_com_id = [];
                 $numero = 1;
 
                 foreach ($sugestoes as $sugestao) {
+                    if (!is_array($sugestao)) {
+                        continue;
+                    }
+
+                    $titulo = isset($sugestao['titulo'])
+                        ? trim((string) $sugestao['titulo'])
+                        : '';
+                    $descricao = isset($sugestao['descricao'])
+                        ? trim((string) $sugestao['descricao'])
+                        : '';
+
+                    if ($titulo === '') {
+                        continue;
+                    }
+
                     $sugestoes_com_id[] = [
                         'id' => $numero,
-                        'titulo' => (string) $sugestao['titulo'],
-                        'descricao' => (string) $sugestao['descricao'],
+                        'titulo' => $titulo,
+                        'descricao' => $descricao,
                     ];
                     $numero++;
                 }
@@ -199,16 +260,31 @@ if ($trilha !== null) {
             } elseif ($turnos_atuais >= $limite_turnos) {
                 $erro_mensagem = 'Você atingiu o limite de ' . $limite_turnos . ' mensagens desta conversa.';
             } else {
+                $contexto_conversa = $contexto;
+                $contexto_conversa['mensagens'] = $mensagens;
+
+                $resultado = ia_responder_conversa($mensagem_digitada, $contexto_conversa);
+
                 $mensagens[] = [
                     'papel' => 'usuaria',
                     'texto' => $mensagem_digitada,
                 ];
                 $mensagens[] = [
                     'papel' => 'assistente',
-                    'texto' => ia_responder_assistente($mensagem_digitada, $contexto),
+                    'texto' => isset($resultado['resposta'])
+                        ? (string) $resultado['resposta']
+                        : '',
                 ];
 
                 $_SESSION['ia_chat'][$trilha_id] = $mensagens;
+
+                if (
+                    isset($resultado['sugestoes']) &&
+                    is_array($resultado['sugestoes']) &&
+                    count($resultado['sugestoes']) > 0
+                ) {
+                    ia_chat_salvar_sugestoes($trilha_id, $resultado['sugestoes']);
+                }
 
                 header('Location: ' . url_base_projeto() . '/ia/chat.php?trilha=' . (int) $trilha_id);
                 exit;
@@ -221,6 +297,17 @@ $turnos = ia_chat_contar_turnos($mensagens);
 $area_exibida = $trilha !== null && isset($trilha['area_nome']) && trim((string) $trilha['area_nome']) !== ''
     ? trim((string) $trilha['area_nome'])
     : 'Sem área definida';
+$textos_usuaria_exibicao = [];
+
+foreach ($mensagens as $item_exibicao) {
+    if ($item_exibicao['papel'] === 'usuaria') {
+        $textos_usuaria_exibicao[] = $item_exibicao['texto'];
+    }
+}
+
+$nivel_detectado = ia_detectar_nivel(implode(' ', $textos_usuaria_exibicao));
+$nivel_exibido = ia_rotulo_nivel($nivel_detectado);
+$nivel_exibido = $nivel_exibido !== '' ? $nivel_exibido : 'não informado';
 $contexto_exibicao = $trilha !== null
     ? ['area' => isset($trilha['area_nome']) ? (string) $trilha['area_nome'] : '']
     : [];
@@ -246,6 +333,21 @@ require __DIR__ . '/../includes/header.php';
         line-height: 1.5;
     }
 
+    .ia-chat__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--esp-2);
+        margin: 0 0 var(--esp-4);
+        padding: var(--esp-1) var(--esp-3);
+        border: 1px solid var(--cor-ia-borda);
+        border-radius: 999px;
+        background: var(--cor-ia-clara);
+        color: var(--cor-info);
+        font-size: 0.8125rem;
+        font-weight: 600;
+        line-height: 1.4;
+    }
+
     .ia-chat__janela {
         margin-bottom: var(--esp-4);
     }
@@ -260,7 +362,8 @@ require __DIR__ . '/../includes/header.php';
     }
 
     .ia-chat__mensagem {
-        max-width: 92%;
+        width: fit-content;
+        max-width: 70%;
         padding: var(--esp-3) var(--esp-4);
         border: 1px solid var(--cor-borda);
         border-radius: var(--raio-md);
@@ -270,13 +373,14 @@ require __DIR__ . '/../includes/header.php';
 
     .ia-chat__mensagem--assistente {
         align-self: flex-start;
-        border-left: 3px solid var(--cor-borda-forte);
+        border: 1px solid var(--cor-borda-forte);
         background: var(--cor-superficie);
     }
 
     .ia-chat__mensagem--usuaria {
         align-self: flex-end;
-        background: var(--cor-destaque-suave);
+        border-color: var(--cor-rosa);
+        background: var(--cor-destaque-clara);
     }
 
     .ia-chat__autor {
@@ -299,6 +403,55 @@ require __DIR__ . '/../includes/header.php';
         font-size: 0.875rem;
         font-variant-numeric: tabular-nums;
         line-height: 1.5;
+    }
+
+    .ia-chat__chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: var(--esp-2);
+        margin: var(--esp-1) 0 0;
+    }
+
+    .ia-chat__chips-legenda {
+        flex-basis: 100%;
+        margin-bottom: var(--esp-1);
+        color: var(--cor-texto-suave);
+        font-size: 0.875rem;
+        font-weight: 600;
+    }
+
+    .ia-chat__chip {
+        min-height: 44px;
+        padding: var(--esp-2) var(--esp-3);
+        border: 1px solid var(--cor-borda-forte);
+        border-radius: 999px;
+        background: var(--cor-superficie);
+        color: var(--cor-texto);
+        font: inherit;
+        font-size: 0.875rem;
+        cursor: pointer;
+    }
+
+    .ia-chat__chip:hover {
+        border-color: var(--cor-destaque);
+        background: var(--cor-destaque-suave);
+        color: var(--cor-destaque-escura);
+    }
+
+    .ia-chat__chip:focus-visible {
+        outline: 2px solid var(--cor-destaque);
+        outline-offset: 2px;
+    }
+
+    .ia-chat__pensando {
+        margin: var(--esp-2) 0 0;
+        color: var(--cor-texto-suave);
+        font-size: 0.875rem;
+        font-style: italic;
+    }
+
+    .ia-chat__pensando[hidden] {
+        display: none;
     }
 
     .ia-chat__acoes {
@@ -368,10 +521,10 @@ require __DIR__ . '/../includes/header.php';
                 </div>
             </header>
 
-            <div class="alerta alerta--aviso ia-form__privacidade" role="note">
-                <span aria-hidden="true">!</span>
-                <p><?php echo e(ia_aviso_simulacao()); ?></p>
-            </div>
+            <p class="ia-chat__badge" role="note">
+                <span aria-hidden="true">✦</span>
+                <?php echo e(ia_aviso_simulacao()); ?>
+            </p>
 
             <div class="alerta alerta--info ia-form__privacidade" role="note">
                 <span aria-hidden="true">i</span>
@@ -384,20 +537,20 @@ require __DIR__ . '/../includes/header.php';
             <p class="ia-chat__contexto">
                 Trilha: <strong><?php echo e((string) $trilha['titulo']); ?></strong>
                 · Área: <?php echo e($area_exibida); ?>
-                · Nível: <?php echo e('não informado'); ?>
+                · Nível: <?php echo e($nivel_exibido); ?>
             </p>
 
             <div class="ia-chat__janela">
-                <ol class="ia-chat__mensagens" role="log" aria-live="polite" aria-label="Conversa com o assistente">
+                <ol class="ia-chat__mensagens" id="ia-chat-mensagens" role="log" aria-live="polite" aria-label="Conversa com o assistente">
                     <li class="ia-chat__mensagem ia-chat__mensagem--assistente">
-                        <span class="ia-chat__autor">Assistente de exemplo</span>
+                        <span class="ia-chat__autor">Assistente</span>
                         <p class="ia-chat__texto"><?php echo e(ia_mensagem_inicial($contexto_exibicao)); ?></p>
                     </li>
 
                     <?php foreach ($mensagens as $item): ?>
                         <?php $e_usuaria = $item['papel'] === 'usuaria'; ?>
                         <li class="ia-chat__mensagem <?php echo $e_usuaria ? 'ia-chat__mensagem--usuaria' : 'ia-chat__mensagem--assistente'; ?>">
-                            <span class="ia-chat__autor"><?php echo $e_usuaria ? 'Você' : 'Assistente de exemplo'; ?></span>
+                            <span class="ia-chat__autor"><?php echo $e_usuaria ? 'Você' : 'Assistente'; ?></span>
                             <p class="ia-chat__texto"><?php echo e($item['texto']); ?></p>
                         </li>
                     <?php endforeach; ?>
@@ -405,7 +558,7 @@ require __DIR__ . '/../includes/header.php';
             </div>
 
             <p class="ia-chat__contador" role="status" aria-live="polite">
-                <?php echo (int) $turnos; ?> de <?php echo (int) $limite_turnos; ?> mensagens da usuária
+                Você já enviou <strong><?php echo (int) $turnos; ?> de <?php echo (int) $limite_turnos; ?></strong> mensagens nesta conversa.
             </p>
 
             <?php if ($erro_geral !== ''): ?>
@@ -418,13 +571,14 @@ require __DIR__ . '/../includes/header.php';
                 <div class="alerta alerta--aviso" role="status">
                     <span aria-hidden="true">!</span>
                     <p>
-                        Você atingiu o limite de <?php echo (int) $limite_turnos; ?> mensagens desta conversa.
-                        Gere as sugestões ou encerre para começar outra.
+                        Limite de <?php echo (int) $limite_turnos; ?> mensagens atingido.
+                        Gere as sugestões a partir da conversa ou limpe a conversa para começar outra.
                     </p>
                 </div>
             <?php else: ?>
                 <form
                     class="ia-form__form"
+                    id="ia-chat-form"
                     action="<?php echo e($url('ia/chat.php?trilha=' . (int) $trilha['id'])); ?>"
                     method="post"
                 >
@@ -439,7 +593,7 @@ require __DIR__ . '/../includes/header.php';
                             name="mensagem"
                             rows="3"
                             maxlength="<?php echo (int) $limite_caracteres; ?>"
-                            placeholder="Ex.: quero começar em frontend, o que praticar primeiro?"
+                            placeholder="Ex.: quero começar em front-end, o que praticar primeiro?"
                             aria-describedby="mensagem-ajuda mensagem-erro"
                             required
                             <?php echo $erro_mensagem !== '' ? 'aria-invalid="true"' : ''; ?>
@@ -448,32 +602,90 @@ require __DIR__ . '/../includes/header.php';
                         <p class="campo__erro ia-chat__erro" id="mensagem-erro" role="alert"><?php echo e($erro_mensagem); ?></p>
                     </div>
 
-                    <div class="ia-form__acoes">
-                        <button class="btn btn--primario" type="submit">Enviar mensagem</button>
+                    <div class="ia-chat__chips" role="group" aria-labelledby="ia-chat-chips-legenda">
+                        <span class="ia-chat__chips-legenda" id="ia-chat-chips-legenda">Sugestões rápidas</span>
+                        <?php foreach (['Frontend', 'Dados', 'Design', 'Por onde começar', 'Quero praticar'] as $chip): ?>
+                            <button class="ia-chat__chip" type="button" data-mensagem="<?php echo e($chip); ?>"><?php echo e($chip); ?></button>
+                        <?php endforeach; ?>
                     </div>
+
+                    <div class="ia-form__acoes">
+                        <button class="btn btn--primario" type="submit" id="ia-chat-enviar">Enviar mensagem</button>
+                    </div>
+                    <p class="ia-chat__pensando" id="ia-chat-pensando" role="status" aria-live="polite" hidden>Assistente está pensando...</p>
                 </form>
             <?php endif; ?>
 
             <div class="ia-chat__acoes">
-                <?php if ($turnos > 0): ?>
-                    <form action="<?php echo e($url('ia/chat.php?trilha=' . (int) $trilha['id'])); ?>" method="post">
-                        <?php echo csrf_campo(); ?>
-                        <input type="hidden" name="acao" value="gerar">
-                        <button
-                            class="btn <?php echo $turnos >= $limite_turnos ? 'btn--primario' : 'btn--secundario'; ?>"
-                            type="submit"
-                        >Gerar sugestões a partir da conversa</button>
-                    </form>
-                <?php endif; ?>
-
                 <form action="<?php echo e($url('ia/chat.php?trilha=' . (int) $trilha['id'])); ?>" method="post">
                     <?php echo csrf_campo(); ?>
-                    <input type="hidden" name="acao" value="encerrar">
-                    <button class="btn btn--discreto" type="submit">Encerrar conversa</button>
+                    <input type="hidden" name="acao" value="gerar">
+                    <button class="btn btn--primario" type="submit">Gerar sugestões a partir da conversa</button>
                 </form>
+
+                <a class="btn btn--discreto" href="<?php echo e($url('ia/chat.php?trilha=' . (int) $trilha['id'] . '&novo=1')); ?>">Limpar conversa</a>
             </div>
         </section>
     <?php endif; ?>
 </div>
+
+<script>
+    (function () {
+        'use strict';
+
+        const janela = document.getElementById('ia-chat-mensagens');
+        const campo = document.getElementById('mensagem');
+        const formulario = document.getElementById('ia-chat-form');
+        const pensando = document.getElementById('ia-chat-pensando');
+        const enviar = document.getElementById('ia-chat-enviar');
+        const chips = document.querySelectorAll('.ia-chat__chip');
+
+        if (janela && janela.lastElementChild !== null) {
+            janela.lastElementChild.scrollIntoView({ block: 'nearest' });
+        }
+
+        if (campo) {
+            campo.focus({ preventScroll: true });
+        }
+
+        if (formulario && campo) {
+            chips.forEach(function (chip) {
+                chip.addEventListener('click', function () {
+                    campo.value = chip.getAttribute('data-mensagem') || '';
+
+                    if (typeof formulario.requestSubmit === 'function') {
+                        formulario.requestSubmit();
+                    } else {
+                        formulario.submit();
+                    }
+                });
+            });
+
+            formulario.addEventListener('submit', function () {
+                if (pensando) {
+                    pensando.hidden = false;
+                }
+
+                window.setTimeout(function () {
+                    if (enviar) {
+                        enviar.disabled = true;
+                        enviar.textContent = 'Enviando...';
+                    }
+                }, 0);
+            });
+        }
+
+        window.addEventListener('pageshow', function () {
+            if (enviar) {
+                enviar.disabled = false;
+                enviar.textContent = 'Enviar mensagem';
+            }
+
+            if (pensando) {
+                pensando.hidden = true;
+            }
+        });
+    })();
+</script>
 
 <?php require __DIR__ . '/../includes/footer.php'; ?>
