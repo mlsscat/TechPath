@@ -402,14 +402,59 @@ Configuração sugerida para produção:
 - `DocumentRoot` apontando para a raiz do projeto.
 - `AllowOverride All` habilitado para que o `.htaccess` seja aplicado.
 - Módulos do Apache necessários ativos; habilite `mod_rewrite` se o servidor
-  usar regras de reescrita (o `.htaccess` atual usa `RedirectMatch` e
-  `Options -Indexes`).
+  usar regras de reescrita (o `.htaccess` usa `RewriteCond`/`RewriteRule`,
+  `<FilesMatch>` e `Options -Indexes`).
 - `.env` no servidor com `APP_ENV=production` e credenciais reais de banco,
   fora do Git e com permissões restritas.
 - Rodar `php database/migrate.php` no servidor para aplicar as migrations
   pendentes.
 - Instalar dependências e gerar o build no servidor:
   `npm install` e `npm run build`.
+
+### Configuração do servidor (fora do projeto)
+
+O `.htaccess` só tem efeito se o Apache permitir sobrescrita de configuração
+no diretório do projeto. Em `/var/www`, o padrão costuma ser
+`AllowOverride None`, o que faz o `.htaccess` ser ignorado silenciosamente.
+Essa é uma configuração do servidor, não um arquivo versionado do projeto.
+
+Em um servidor Debian/Ubuntu (Apache), adicione ou ajuste no virtual host
+(`/etc/apache2/sites-available/...`):
+
+```apache
+<Directory /var/www/html/meu_projeto_LabD>
+    AllowOverride All
+    Require all granted
+</Directory>
+```
+
+Depois reinicie o Apache:
+
+```bash
+sudo systemctl restart apache2
+# No CentOS/RHEL o serviço é o httpd:
+# sudo systemctl restart httpd
+```
+
+Confira também:
+
+- O módulo `mod_rewrite` está habilitado:
+  `apache2ctl -M | grep rewrite` (deve listar `rewrite_module`).
+- O `.htaccess` está na raiz do projeto (mesma pasta do `index.php`).
+
+Verificação do bloqueio (deve retornar HTTP 403):
+
+```bash
+curl -I http://localhost/meu_projeto_LabD/includes/config.php
+curl -I http://localhost/meu_projeto_LabD/database/migrate.php
+curl -I http://localhost/meu_projeto_LabD/.env
+```
+
+**Resultado neste ambiente (23/12/2026):** os três `curl -I` retornaram
+`200` porque o Apache local está com `AllowOverride None` em `/var/www` e
+ignora o `.htaccess`. O bloqueio 403 fica pendente até aplicar o bloco
+`<Directory>` acima e reiniciar o Apache; a regra do `.htaccess` já está
+versionada.
 
 Checklist de produção:
 
