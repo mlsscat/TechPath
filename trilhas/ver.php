@@ -585,7 +585,7 @@ require __DIR__ . '/../includes/header.php';
                         <a class="btn btn--primario" href="<?php echo e($url('trilhas/personalizar.php?id=' . (int) $trilha['id'])); ?>">Personalizar</a>
                     <?php else: ?>
                         <a class="btn btn--secundario" href="<?php echo e($url('trilhas/editar.php?id=' . (int) $trilha['id'])); ?>">Editar trilha</a>
-                        <a class="btn btn--secundario" href="<?php echo e($url('ia/solicitar.php?trilha=' . (int) $trilha['id'])); ?>">Sugerir com IA</a>
+                        <a class="btn btn--secundario" href="<?php echo e($url('ia/chat.php?trilha=' . (int) $trilha['id'] . '&novo=1')); ?>">Sugerir com IA</a>
 
                         <form class="acoes-trilha__perigo" action="<?php echo e($url('trilhas/excluir.php')); ?>" method="post">
                             <?php echo csrf_campo(); ?>
