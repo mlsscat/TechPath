@@ -62,6 +62,19 @@ if (isset($_SERVER['REQUEST_METHOD']) && $_SERVER['REQUEST_METHOD'] === 'POST') 
 $titulo_pagina = 'Recuperar senha';
 require __DIR__ . '/includes/header.php';
 ?>
+<style>
+    /* Estilo local: evita que a URL longa com token vaze do cartão. */
+    .auth__cartao {
+        min-width: 0;
+    }
+
+    .auth__url-redefinicao {
+        max-width: 100%;
+        overflow-wrap: anywhere;
+        word-break: break-all;
+    }
+</style>
+
 <section class="auth" aria-labelledby="titulo-recuperar">
     <div class="auth__cartao">
         <h1 id="titulo-recuperar">Recuperar senha</h1>
@@ -77,7 +90,7 @@ require __DIR__ . '/includes/header.php';
 
             <p class="campo__apoio">Link de redefinição:</p>
             <p><a class="auth__link" href="<?php echo e($link_gerado); ?>">Redefinir minha senha</a></p>
-            <p class="campo__apoio"><?php echo e($link_gerado); ?></p>
+            <p class="campo__apoio auth__url-redefinicao"><?php echo e($link_gerado); ?></p>
         <?php elseif ($mensagem_generica !== ''): ?>
             <div class="alerta alerta--sucesso auth__alerta" role="status">
                 <?php echo e($mensagem_generica); ?>
