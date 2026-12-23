@@ -299,10 +299,10 @@ futura.
 - [x] **7.1** Revisar segurança: SQL injection, XSS, CSRF, sessão, uploads
       (se houver), mensagens de erro em produção.
   - Verificar: checklist de segurança preenchido no README.
-- [ ] **7.2** Revisar acessibilidade básica: labels, foco visível, contraste,
+- [x] **7.2** Revisar acessibilidade básica: labels, foco visível, contraste,
       navegação por teclado.
   - Verificar: percorrer o fluxo principal só com o teclado.
-- [ ] **7.3** Testar responsividade nas larguras 360px, 768px e 1280px.
+- [x] **7.3** Testar responsividade nas larguras 360px, 768px e 1280px.
   - Verificar: sem rolagem horizontal e sem elementos sobrepostos.
 - [x] **7.4** Escrever `README.md` com instalação, banco, `.env` e execução.
   - Verificar: seguir o README do zero em uma pasta limpa funciona.
