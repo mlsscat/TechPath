@@ -588,6 +588,7 @@ require __DIR__ . '/../includes/header.php';
                         <a class="btn btn--secundario" href="<?php echo e($url('ia/solicitar.php?trilha=' . (int) $trilha['id'])); ?>">Sugerir com IA</a>
 
                         <form class="acoes-trilha__perigo" action="<?php echo e($url('trilhas/excluir.php')); ?>" method="post">
+                            <?php echo csrf_campo(); ?>
                             <input type="hidden" name="id" value="<?php echo (int) $trilha['id']; ?>">
                             <button class="btn btn--perigo" type="submit">Excluir trilha</button>
                         </form>
