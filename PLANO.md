@@ -67,7 +67,8 @@ meu_projeto_LabD/
 │   │   ├── 002_criar_areas.sql
 │   │   ├── 003_criar_trails.sql
 │   │   ├── 004_criar_activities.sql
-│   │   └── 005_seed_areas_e_modelo.sql
+│   │   ├── 005_seed_areas_e_modelo.sql
+│   │   └── 006_adicionar_secoes_areas.sql
 │   └── migrate.php         # aplica migrations pendentes
 │
 ├── .env                    # NÃO versionado (segredos)
@@ -156,6 +157,11 @@ futura.
       `ErrorDocument 404 /erro.php` no `.htaccess`.
   - Verificar: acessar uma URL inexistente exibe a página de erro com status
       404.
+- [x] **0.14 Criar `database/migrations/006_adicionar_secoes_areas.sql`
+      adicionando as cinco seções do detalhe da área e preenchendo as áreas
+      do seed; exibir as seções em `areas/ver.php`.
+  - Verificar: rodar `php database/migrate.php` duas vezes não reaplica a
+      migration; `areas/ver.php?id=1`, `2` e `3` mostram as cinco seções.
 
 ### Fase 1 — F1: cadastro e autenticação
 

@@ -214,7 +214,7 @@ meu_projeto_LabD/
 │   └── img/                 # favicons, logotipo e ilustrações
 │
 ├── database/
-│   ├── migrations/          # migrations SQL numeradas (001 a 005)
+│   ├── migrations/          # migrations SQL numeradas (001 a 006)
 │   └── migrate.php          # executor de migrations pendentes
 │
 ├── .env.example             # modelo do .env, sem valores reais
@@ -241,7 +241,7 @@ O banco usa engine InnoDB, charset `utf8mb4` e collation
 | Tabela | Conteúdo |
 |---|---|
 | `users` | Contas das usuárias: nome, e-mail único e `senha_hash`. |
-| `areas` | Catálogo de áreas de tecnologia, com slug, descrição e conteúdo. |
+| `areas` | Catálogo de áreas de tecnologia, com slug, descrição, conteúdo e as cinco seções de detalhe (`o_que_e`, `onde_atuar`, `conhecimentos`, `exemplos_praticos`, `por_onde_comecar`). |
 | `trails` | Trilhas das usuárias e trilhas modelo (`is_template`), com área opcional. |
 | `activities` | Atividades de cada trilha, com status `pendente`/`concluida`, link opcional, ordem e origem IA. |
 | `migrations` | Controle interno do executor: nome do arquivo aplicado e data. |
@@ -253,7 +253,7 @@ texto puro: apenas o hash gerado por `password_hash()`.
 
 As alterações de estrutura ficam exclusivamente em
 `database/migrations/`, em arquivos SQL numerados (`001_criar_users.sql` a
-`005_seed_areas_e_modelo.sql`). Não existe `schema.sql` nem `seed.sql`.
+`006_adicionar_secoes_areas.sql`). Não existe `schema.sql` nem `seed.sql`.
 
 Para recriar o banco do zero em um ambiente de teste:
 
